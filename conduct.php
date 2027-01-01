@@ -29,6 +29,7 @@ use mod_twostage\local\source_quiz;
 use mod_twostage\output\conduct_board;
 
 require(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 
 $id = required_param('id', PARAM_INT);
 $activity = activity::from_cmid($id);
@@ -37,6 +38,7 @@ access::require_staff($activity, 'conduct');
 
 $url = new moodle_url('/mod/twostage/conduct.php', ['id' => $id]);
 $PAGE->set_url($url);
+twostage_without_navigation($PAGE);
 $PAGE->set_title(get_string('conduct', 'mod_twostage') . ': ' . $activity->name());
 $PAGE->set_heading(format_string($activity->course->fullname, true, ['context' => $activity->context]));
 $PAGE->add_body_class('limitedwidth-off');
@@ -57,7 +59,9 @@ echo $OUTPUT->render_from_template('mod_twostage/conduct', [
     'cmid' => $id,
     'groupid' => $groupid,
     'version' => sha1(json_encode($board, JSON_INVALID_UTF8_SUBSTITUTE)),
+    'now' => \core\di::get(\core\clock::class)->time(),
     'board' => $board,
+    'minutes' => (int)round($activity->record->timelimit / MINSECS),
     'size' => (int)$activity->record->teamsize,
     'groups' => array_map(fn($key, $name) => ['id' => $key, 'name' => $name], array_keys($menu), $menu),
     'canmix' => $quiz && has_capability('mod/quiz:viewreports', $quiz->context),

@@ -174,9 +174,6 @@ final class round_service {
             $fresh = $DB->get_record('twostage_team', ['id' => $team->id], '*', MUST_EXIST);
             $over = self::now() > (int)$fresh->timeend + answer_service::GRACE;
             if ($fresh->state === team_state::RUNNING && $over) {
-                if (!$fresh->qubaid) {
-                    sheet::create($activity, $fresh);
-                }
                 answer_service::finish($activity, $fresh, 0);
             }
             return $fresh;
