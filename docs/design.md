@@ -26,7 +26,7 @@ combined result also waits for the mark of the quiz, because one could be worked
 
 Figures of version 1.0.0, from January 2027.
 
-**Automatic tests.** 124 unit tests with 5,398 checks, on PostgreSQL and MariaDB, with Moodle 5.0 to 5.3. Seven browser scenarios with 151 steps play
+**Automatic tests.** 124 unit tests with 5,398 checks, on PostgreSQL and MariaDB, with Moodle 5.0 to 5.3. Seven browser scenarios with 152 steps play
 an exam day from the quiz to the gradebook, refused pages and the accessibility of the main pages. Six tests cover the script that saves.
 
 **Typing at the same time.** Eight programs typed into one answer for 20 seconds. PostgreSQL confirmed 2,757 saves and MariaDB 4,212. Each was there, in

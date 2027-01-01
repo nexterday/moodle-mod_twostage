@@ -56,6 +56,7 @@ Feature: Prepare a two-stage exam
     And I am on the "Midterm in teams" "mod_twostage > Rehearsal" page logged in as "teacher1"
     When I press "Start a rehearsal"
     And I click on "I type" "button"
+    And I should see "You are typing" in the ".twostage-bar" "css_element"
     And I click on "False" "radio"
     Then I should see "Saved" in the ".twostage-bar" "css_element"
     And I am on the "Midterm in teams" "mod_twostage > Rehearsal" page
