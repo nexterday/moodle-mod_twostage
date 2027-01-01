@@ -170,6 +170,7 @@ export class Live {
         }
         this.key = null;
         this.version = piece.version;
+        this.offset = piece.now - Date.now() / 1000;
         this.after(piece);
     }
 }

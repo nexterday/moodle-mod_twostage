@@ -71,7 +71,8 @@ if ($old = $DB->get_record('course', ['shortname' => $options['course']])) {
     delete_course($old, false);
 }
 $course = create_course((object)[
-    'fullname' => 'Physiology A & B', 'shortname' => $options['course'], 'category' => \core_course_category::get_default()->id,
+    'fullname' => 'Physics & Engineering 1', 'shortname' => $options['course'],
+    'category' => \core_course_category::get_default()->id,
     'enablecompletion' => 1, 'numsections' => 3, 'format' => 'topics',
 ]);
 $enrol = enrol_get_plugin('manual');
@@ -116,18 +117,31 @@ $quiz = create_module((object)($review + [
     'showblocks' => 0, 'navmethod' => 'free', 'cmidnumber' => '', 'groupmode' => 0, 'groupingid' => 0,
 ]));
 
-// Questions from the file next to this one. The picture of the heart is drawn here.
+// Questions from the file next to this one. The circuit is drawn here: battery, switch, resistor and lamp.
 $image = imagecreatetruecolor(480, 320);
 imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
-$colours = [[141, 168, 219], [219, 141, 141], [110, 141, 200], [200, 104, 104]];
-foreach ([[130, 90, 190, 120], [350, 90, 190, 120], [140, 220, 180, 170], [340, 220, 180, 170]] as $i => $c) {
-    imagefilledellipse($image, $c[0], $c[1], $c[2], $c[3], imagecolorallocate($image, ...$colours[$i]));
-}
+$ink = imagecolorallocate($image, 45, 62, 96);
+$paper = imagecolorallocate($image, 255, 255, 255);
+imagesetthickness($image, 4);
+imagerectangle($image, 30, 45, 450, 275, $ink);
+imagefilledrectangle($image, 108, 40, 124, 50, $paper);
+imageline($image, 106, 18, 106, 64, $ink);
+imageline($image, 124, 30, 124, 58, $ink);
+imagefilledrectangle($image, 312, 38, 372, 52, $paper);
+imageline($image, 312, 45, 366, 20, $ink);
+imagefilledellipse($image, 312, 45, 12, 12, $ink);
+imagefilledellipse($image, 374, 45, 12, 12, $ink);
+imagefilledrectangle($image, 75, 260, 155, 290, $paper);
+imagerectangle($image, 75, 260, 155, 290, $ink);
+imagefilledellipse($image, 343, 277, 48, 48, $ink);
+imagefilledellipse($image, 343, 277, 40, 40, $paper);
+imageline($image, 329, 263, 357, 291, $ink);
+imageline($image, 357, 263, 329, 291, $ink);
 ob_start();
 imagepng($image);
-$heart = base64_encode(ob_get_clean());
+$circuit = base64_encode(ob_get_clean());
 $file = make_request_directory() . '/questions.xml';
-file_put_contents($file, str_replace('{{IMAGE}}', $heart, file_get_contents(__DIR__ . '/questions.xml')));
+file_put_contents($file, str_replace('{{IMAGE}}', $circuit, file_get_contents(__DIR__ . '/questions.xml')));
 $context = context_module::instance($quiz->coursemodule);
 $category = question_get_default_category($context->id, true);
 $ids = [];
@@ -163,7 +177,8 @@ foreach (array_slice($students, 0, $count) as $number => $userid) {
             if ($right) {
                 $quba->process_action($slot, $right);
             } else if ($quba->get_question($slot)->get_type_name() === 'essay') {
-                $quba->process_action($slot, ['answer' => 'The stroke volume grows.', 'answerformat' => FORMAT_PLAIN]);
+                $text = 'The energy grows with the square of the speed.';
+                $quba->process_action($slot, ['answer' => $text, 'answerformat' => FORMAT_PLAIN]);
             }
         }
     }

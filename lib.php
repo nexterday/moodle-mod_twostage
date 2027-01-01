@@ -159,3 +159,15 @@ function mod_twostage_question_pluginfile(
     }
     send_stored_file($file, 0, 0, $forcedownload, $options);
 }
+
+/**
+ * Leaves the bar with the previous and next activity out. One wrong click on it would take somebody out of the exam.
+ *
+ * @param moodle_page $page Page.
+ */
+function twostage_without_navigation(moodle_page $page): void {
+    // The bar exists since Moodle 5.3.
+    if (method_exists($page, 'set_show_navigation_footer')) {
+        $page->set_show_navigation_footer(false);
+    }
+}

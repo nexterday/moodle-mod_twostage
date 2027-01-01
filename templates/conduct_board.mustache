@@ -26,7 +26,9 @@
 
     Context variables required for this template:
     * summary - Individual part: all, done, percent, figures (name, value).
-    * check - What is still open before the start: text, stop, names.
+    * round - Clock of all teams: begun, over, canstart, waiting, running, paused, done, active, timeend, minutes.
+* before - Whether a team can still start.
+* check - What is still open before the start: text, stop, names.
     * ready - Nothing is open.
     * teams - Teams: id, name, place, code, state, statename, formed, people, count, empty, cansplit.
     * hasteams, canremove - For the buttons.
@@ -36,7 +38,10 @@
     Example context (json):
     {
         "summary": {"all": 20, "done": 18, "percent": 90, "figures": [{"name": "Still writing", "value": 2}]},
-        "check": [{"code": "writing", "stop": false, "text": "2 people are still writing", "names": ["Ben Meier"]}],
+        "round": {"begun": false, "over": false, "canstart": true, "waiting": 1, "running": 0, "paused": 0, "done": 0, "active": 0,
+        "timeend": 0, "minutes": 30},
+    "before": true,
+    "check": [{"code": "writing", "stop": false, "text": "2 people are still writing", "names": ["Ben Meier"]}],
         "ready": false,
         "teams": [{"id": 7, "name": "Team 7", "place": "Row 4", "code": "KPXT", "state": "formed", "statename": "Waiting",
             "formed": true, "count": 1, "empty": false, "cansplit": false,
@@ -48,6 +53,33 @@
         "nobody": false
     }
 }}
+{{#round}}
+    {{#begun}}
+        <section class="twostage-card twostage-roundcard" aria-labelledby="twostage-round-title">
+            <div class="twostage-cardhead">
+                <div>
+                    <h3 id="twostage-round-title" class="twostage-title">{{#over}}{{#str}} roundover, mod_twostage {{/str}}{{/over}}{{^over}}{{#str}} roundruns, mod_twostage {{/str}}{{/over}}</h3>
+                    {{#timeend}}<div class="twostage-bigclock" data-end="{{timeend}}" role="timer" aria-live="off">&ndash;:&ndash;</div>{{/timeend}}
+                </div>
+                <div class="twostage-actions">
+                    {{#canstart}}<button type="button" class="twostage-btn twostage-main" data-open="start" data-key="start" data-teamid="0">{{#str}} startrest, mod_twostage, {{waiting}} {{/str}}</button>{{/canstart}}
+                    {{#running}}<button type="button" class="twostage-btn" data-clock="pause" data-key="pause">{{#str}} pause, mod_twostage {{/str}}</button>{{/running}}
+                    {{#paused}}<button type="button" class="twostage-btn twostage-main" data-clock="resume" data-key="pause">{{#str}} resume, mod_twostage {{/str}}</button>{{/paused}}
+                    {{#active}}
+                        <button type="button" class="twostage-btn" data-open="extend" data-key="extend" data-teamid="0">{{#str}} extend, mod_twostage {{/str}}</button>
+                        <button type="button" class="twostage-btn twostage-danger" data-open="end" data-key="end" data-teamid="0">{{#str}} end, mod_twostage {{/str}}</button>
+                    {{/active}}
+                </div>
+            </div>
+            <dl class="twostage-facts">
+                <div><dt>{{#str}} teamstate_running, mod_twostage {{/str}}</dt><dd>{{running}}</dd></div>
+                <div><dt>{{#str}} teamstate_paused, mod_twostage {{/str}}</dt><dd>{{paused}}</dd></div>
+                <div><dt>{{#str}} teamstate_handedin, mod_twostage {{/str}}</dt><dd>{{done}}</dd></div>
+                <div><dt>{{#str}} teamstate_formed, mod_twostage {{/str}}</dt><dd>{{waiting}}</dd></div>
+            </dl>
+        </section>
+    {{/begun}}
+{{/round}}
 {{#summary}}
     <section class="twostage-card twostage-summary" aria-labelledby="twostage-summary-title">
         <h3 id="twostage-summary-title" class="twostage-title twostage-big">{{#str}} finishedof, mod_twostage, {"done": {{done}}, "all": {{all}}} {{/str}}</h3>
@@ -57,15 +89,19 @@
         </dl>
     </section>
 {{/summary}}
+{{#before}}
 <section class="twostage-card" aria-labelledby="twostage-check-title">
-    <h3 id="twostage-check-title" class="twostage-title">{{#str}} beforestart, mod_twostage {{/str}}</h3>
+    <div class="twostage-cardhead">
+        <h3 id="twostage-check-title" class="twostage-title">{{#str}} beforestart, mod_twostage {{/str}}</h3>
+        {{#round}}{{^begun}}{{#canstart}}<button type="button" class="twostage-btn twostage-main twostage-startbtn" data-open="start" data-key="start" data-teamid="0">{{#str}} startround, mod_twostage {{/str}}</button>{{/canstart}}{{/begun}}{{/round}}
+    </div>
     {{#ready}}<p class="twostage-allgood"><span class="twostage-sign" aria-hidden="true"></span>{{#str}} beforestart_ready, mod_twostage {{/str}}</p>{{/ready}}
     <ul class="twostage-checks">
         {{#check}}
             <li class="twostage-check twostage-{{#stop}}stop{{/stop}}{{^stop}}look{{/stop}}">
                 <span class="twostage-sign" aria-hidden="true"></span>
                 <div class="twostage-checktext">
-                    <strong>{{text}}</strong>
+                    <strong data-check="{{code}}">{{text}}</strong>
                     {{#names.0}}
                         <details data-key="c{{code}}"><summary>{{#str}} shownames, mod_twostage {{/str}}</summary>
                             <ul class="twostage-names">{{#names}}<li>{{.}}</li>{{/names}}</ul>
@@ -76,6 +112,7 @@
         {{/check}}
     </ul>
 </section>
+{{/before}}
 <section class="twostage-teams" aria-labelledby="twostage-teams-title">
     <div class="twostage-cardhead">
         <h3 id="twostage-teams-title" class="twostage-title">{{#str}} teams, mod_twostage {{/str}}</h3>
@@ -97,12 +134,14 @@
                 <div class="twostage-teamhead">
                     <h4 class="twostage-teamname">{{name}}</h4>
                     <button type="button" class="twostage-btn twostage-small" data-open="team" data-key="t{{id}}" data-teamid="{{id}}" data-name="{{name}}" data-place="{{place}}"
-                        {{#formed}}data-formed="1"{{/formed}} {{#cansplit}}data-cansplit="1"{{/cansplit}}>{{#str}} change, mod_twostage {{/str}}<span class="visually-hidden">: {{name}}</span></button>
+                        {{#formed}}data-formed="1"{{/formed}} {{#running}}data-running="1"{{/running}} {{#paused}}data-paused="1"{{/paused}} {{#cansplit}}data-cansplit="1"{{/cansplit}}>{{#str}} change, mod_twostage {{/str}}<span class="visually-hidden">: {{name}}</span></button>
                 </div>
                 <p class="twostage-teaminfo">
                     {{^formed}}<span class="twostage-level">{{statename}}</span>{{/formed}}
                     {{#place}}<span>{{.}}</span>{{/place}}
                     <span>{{#str}} teamcode, mod_twostage {{/str}} <strong class="twostage-codetext">{{code}}</strong></span>
+                    {{#timeend}}<span class="twostage-teamclock" data-end="{{timeend}}">&ndash;:&ndash;</span>{{/timeend}}
+                    {{#answered}}<span>{{.}}</span>{{/answered}}
                 </p>
                 <ul class="twostage-members">{{#people}}<li>{{> mod_twostage/conduct_person }}</li>{{/people}}</ul>
                 {{#empty}}<p class="twostage-soft">{{#str}} emptyteam, mod_twostage {{/str}}</p>{{/empty}}

@@ -1,0 +1,151 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/team_page
+
+    The page on which a team answers together.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * cmid, teamid, userid - Activity, team and person.
+    * name, place - Team.
+    * rehearsal - Whether nothing counts.
+    * writes - Whether the questions can be edited.
+    * questions - Questions: slot, number, info, title, points, prefix, mirrored, html.
+    * leave - Page to go to when the round is over.
+    * news - State of the team as JSON.
+    * texts - Texts for the script as JSON.
+
+    Example context (json):
+    {
+        "cmid": 5,
+        "teamid": 7,
+        "userid": 3,
+        "name": "Team 7",
+        "place": "Row 4",
+        "rehearsal": false,
+        "writes": true,
+        "leave": "https://example.com/view",
+        "news": "{}",
+        "texts": "{}",
+        "questions": [{"slot": 1, "number": 1, "info": false, "title": "Question 1 of 12", "points": "2", "prefix": "q5:1_",
+            "mirrored": true, "html": "<p>What happens to its kinetic energy?</p>"}]
+    }
+}}
+<div class="twostage twostage-stage" data-region="twostage-team" data-cmid="{{cmid}}" data-teamid="{{teamid}}" data-userid="{{userid}}"
+    data-writes="{{#writes}}1{{/writes}}" data-leave="{{leave}}" data-news="{{news}}" data-texts="{{texts}}">
+    <div class="visually-hidden" role="status" data-region="said"></div>
+    <header class="twostage-bar">
+        <span class="twostage-time" role="timer" aria-live="off" aria-label="{{#str}} timeleft, mod_twostage {{/str}}" data-region="time">&ndash;:&ndash;</span>
+        <span class="twostage-barteam"><strong>{{name}}</strong>{{#place}}<span class="twostage-soft">{{.}}</span>{{/place}}
+            {{#rehearsal}}<span class="twostage-level twostage-look">{{#str}} rehearsal, mod_twostage {{/str}}</span>{{/rehearsal}}</span>
+        <span class="twostage-who" data-region="who"><span class="twostage-avatar" aria-hidden="true" data-region="whoinitials"></span><span data-region="whotext"></span></span>
+        <span class="twostage-saved" data-region="saved" hidden></span>
+        <span class="twostage-baractions">
+            <button type="button" class="twostage-btn twostage-main" data-do="take" hidden>{{#str}} itype, mod_twostage {{/str}}</button>
+            <button type="button" class="twostage-btn twostage-main" data-do="here" hidden>{{#str}} typehere, mod_twostage {{/str}}</button>
+            <button type="button" class="twostage-btn" data-do="ask" hidden>{{#str}} askkeyboard, mod_twostage {{/str}}</button>
+            <button type="button" class="twostage-btn" data-do="handover" hidden>{{#str}} handover, mod_twostage {{/str}}</button>
+        </span>
+    </header>
+    {{> mod_twostage/alert }}
+    <div class="twostage-note twostage-askbar" data-region="asked" hidden>
+        <span data-region="askedtext"></span>
+        <span class="twostage-actions">
+            <button type="button" class="twostage-btn twostage-small twostage-main" data-do="give">{{#str}} handover, mod_twostage {{/str}}</button>
+            <button type="button" class="twostage-btn twostage-small" data-do="keep">{{#str}} notnow, mod_twostage {{/str}}</button>
+        </span>
+    </div>
+    <div class="twostage-note twostage-pausebar" data-region="paused" role="status" hidden><strong>{{#str}} paused, mod_twostage {{/str}}</strong> {{#str}} paused_text, mod_twostage {{/str}}</div>
+    <nav class="twostage-dots" aria-label="{{#str}} questions, mod_twostage {{/str}}" data-region="dots">
+        {{#questions}}<button type="button" class="twostage-dot" data-go="{{slot}}">{{number}}</button>{{/questions}}
+    </nav>
+    <form id="twostage-form" class="twostage-form" autocomplete="off" data-region="form">
+        {{#questions}}
+            <section class="twostage-card twostage-question" data-slot="{{slot}}" data-prefix="{{prefix}}" data-number="{{number}}"
+                {{#info}}data-info="1"{{/info}} {{#mirrored}}data-mirrored="1"{{/mirrored}} aria-labelledby="twostage-q{{slot}}">
+                <div class="twostage-qhead"><h3 id="twostage-q{{slot}}" tabindex="-1">{{title}}</h3>{{#points}}<span>{{#str}} points, mod_twostage, {{points}} {{/str}}</span>{{/points}}</div>
+                <div class="twostage-qbody">{{{html}}}</div>
+                <p class="twostage-answerline" data-region="answer" hidden><span data-region="answertext"></span>
+                    <button type="button" class="twostage-btn twostage-small" data-do="reload">{{#str}} showinquestion, mod_twostage {{/str}}</button></p>
+            </section>
+        {{/questions}}
+    </form>
+    <section class="twostage-card twostage-overview" data-region="overview" aria-labelledby="twostage-overview-title" hidden>
+        <h3 id="twostage-overview-title" class="twostage-title twostage-big" tabindex="-1">{{#str}} overview, mod_twostage {{/str}}</h3>
+        <p class="twostage-lead" data-region="overviewtext"></p>
+        <ul class="twostage-overviewlist" data-region="overviewlist"></ul>
+        <p class="twostage-soft" data-region="onlywriter">{{#str}} onlywriter, mod_twostage {{/str}}</p>
+        <div class="twostage-actions">
+            <button type="button" class="twostage-btn twostage-main" data-do="handin">{{#str}} handin, mod_twostage {{/str}}</button>
+        </div>
+    </section>
+    <section class="twostage-card twostage-opinions" data-region="opinions" aria-label="{{#str}} theteam, mod_twostage {{/str}}">
+        <div class="twostage-vote" data-region="vote" hidden>
+            <button type="button" class="twostage-btn twostage-agree" data-do="agree" aria-pressed="false">{{#str}} iagree, mod_twostage {{/str}}</button>
+            <button type="button" class="twostage-btn twostage-differ" data-do="differ" aria-pressed="false">{{#str}} idiffer, mod_twostage {{/str}}</button>
+        </div>
+        <div class="twostage-reason" data-region="reason" hidden>
+            <label for="twostage-reason">{{#str}} reason, mod_twostage {{/str}}</label>
+            <div class="twostage-actions">
+                <input id="twostage-reason" class="twostage-field" maxlength="250" autocomplete="off">
+                <button type="button" class="twostage-btn" data-do="say">{{#str}} say, mod_twostage {{/str}}</button>
+            </div>
+        </div>
+        <ul class="twostage-mates" data-region="mates"></ul>
+        <div class="twostage-reasons" data-region="reasons"></div>
+    </section>
+    <div class="twostage-turn">
+        <button type="button" class="twostage-btn" data-do="back">{{#str}} previous {{/str}}</button>
+        <button type="button" class="twostage-btn" data-do="overview">{{#str}} overview, mod_twostage {{/str}}</button>
+        <button type="button" class="twostage-btn twostage-main" data-do="next">{{#str}} nextquestion, mod_twostage {{/str}}</button>
+    </div>
+    <noscript><p class="twostage-note">{{#str}} noscript, mod_twostage {{/str}}</p></noscript>
+
+    <dialog class="twostage-dialog" data-dialog="handover" aria-labelledby="twostage-handover-title">
+        <h3 id="twostage-handover-title" class="twostage-title">{{#str}} handover_to, mod_twostage {{/str}}</h3>
+        <div class="twostage-handlist" data-region="handlist"></div>
+        <div class="twostage-actions twostage-gap">
+            <button type="button" class="twostage-btn" data-do="free">{{#str}} handover_anybody, mod_twostage {{/str}}</button>
+            <button type="button" class="twostage-btn" data-do="close">{{#str}} cancel {{/str}}</button>
+        </div>
+    </dialog>
+    <dialog class="twostage-dialog" data-dialog="handin" aria-labelledby="twostage-handin-title">
+        <h3 id="twostage-handin-title" class="twostage-title">{{#str}} handin_sure, mod_twostage {{/str}}</h3>
+        <p data-region="handintext"></p>
+        <div class="twostage-actions">
+            <button type="button" class="twostage-btn twostage-main" data-do="handinnow">{{#str}} handin, mod_twostage {{/str}}</button>
+            <button type="button" class="twostage-btn" data-do="close">{{#str}} cancel {{/str}}</button>
+        </div>
+    </dialog>
+    <dialog class="twostage-dialog" data-dialog="versions" aria-labelledby="twostage-versions-title">
+        <h3 id="twostage-versions-title" class="twostage-title">{{#str}} versions, mod_twostage {{/str}}</h3>
+        <p>{{#str}} versions_text, mod_twostage {{/str}}</p>
+        <div class="twostage-versions">
+            <div><h4>{{#str}} versions_saved, mod_twostage {{/str}}</h4><p data-region="versionsaved"></p></div>
+            <div><h4>{{#str}} versions_mine, mod_twostage {{/str}}</h4><p data-region="versionmine"></p></div>
+        </div>
+        <div class="twostage-actions">
+            <button type="button" class="twostage-btn twostage-main" data-do="keepsaved">{{#str}} versions_keep, mod_twostage {{/str}}</button>
+            <button type="button" class="twostage-btn" data-do="usemine">{{#str}} versions_use, mod_twostage {{/str}}</button>
+        </div>
+    </dialog>
+</div>

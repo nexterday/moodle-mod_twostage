@@ -31,6 +31,7 @@ use core\output\templatable;
 use mod_twostage\local\activity;
 use mod_twostage\local\presence;
 use mod_twostage\local\room;
+use mod_twostage\local\round_service;
 use mod_twostage\local\source_quiz;
 use mod_twostage\local\team_service;
 use mod_twostage\local\team_state;
@@ -75,7 +76,8 @@ final class waiting_room implements renderable, templatable {
                 'teamid' => 0, 'present' => 0, 'admitted' => 0, 'excused' => 0, 'tookpart' => 0,
             ]);
         if ($this->member->teamid) {
-            $this->team = $DB->get_record('twostage_team', ['id' => $this->member->teamid]) ?: null;
+            $team = $DB->get_record('twostage_team', ['id' => $this->member->teamid]);
+            $this->team = $team ? round_service::settle($activity, $team) : null;
         }
         $this->state = $this->find_state($alone);
     }
@@ -110,7 +112,9 @@ final class waiting_room implements renderable, templatable {
      * @return string Address, empty to stay here.
      */
     public function next_page(): string {
-        return '';
+        return $this->state === 'running'
+            ? (new \moodle_url('/mod/twostage/team.php', ['id' => $this->activity->cm->id]))->out(false)
+            : '';
     }
 
     #[\Override]

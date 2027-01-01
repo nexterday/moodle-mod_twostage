@@ -64,7 +64,7 @@ final class answer_service {
      * @param int $slot Place in the quiz.
      * @param int $base Revision of the answer the browser has.
      * @param array $fields Form fields of the question by their full names.
-     * @param string $action Empty for saving, check or tryagain for the buttons of the question.
+     * @param string $action Empty for saving, check for the button of the question.
      * @return array status (saved, same, conflict, lease, closed, paused, over) and the present answer.
      */
     public static function save(
@@ -145,7 +145,7 @@ final class answer_service {
      * @param stdClass $answer Row of twostage_answer, gets the new values.
      * @param int $userid Who types.
      * @param array $fields Form fields.
-     * @param string $action Empty, check or tryagain.
+     * @param string $action Empty or check.
      * @return bool Whether anything is different now.
      */
     private static function apply(stdClass $team, stdClass $answer, int $userid, array $fields, string $action): bool {
@@ -160,12 +160,15 @@ final class answer_service {
             ARRAY_FILTER_USE_KEY
         );
         if ($action !== '') {
-            $quba->process_action($slot, $data + [$action === 'check' ? '-submit' : '-tryagain' => 1], self::now());
+            $quba->process_action($slot, $data + ['-submit' => 1], self::now());
         } else {
             // An answer that equals the last real step is not stored, and the older autosaved one would stay. So it goes first.
             $qa->discard_autosaved_step();
             $quba->process_autosave($slot, $data, self::now());
         }
+        // Number of real steps. Another browser sees from it that there is new feedback, and loads the question again.
+        $fields[$qa->get_control_field_name('sequencecheck')] = (string)$qa->get_sequence_check_count();
+        ksort($fields);
         $shown = json_encode($fields, JSON_INVALID_UTF8_SUBSTITUTE);
         if ($action === '' && $shown === (string)$answer->fields) {
             return false;
@@ -378,6 +381,10 @@ final class answer_service {
      */
     public static function finish(activity $activity, stdClass $team, int $userid): void {
         global $DB;
+        if (!$team->qubaid) {
+            // Nobody has opened the page of this team. It hands in an empty sheet.
+            sheet::create($activity, $team);
+        }
         $quba = sheet::load($team);
         $quba->finish_all_questions(self::now());
         question_engine::save_questions_usage_by_activity($quba);

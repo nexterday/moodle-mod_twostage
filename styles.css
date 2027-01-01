@@ -878,6 +878,496 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
     overflow: auto;
 }
 
+/* Page of a team. */
+.twostage-stage {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 auto;
+    max-width: 66rem;
+}
+
+.twostage-stage > * {
+    margin-bottom: 0;
+}
+
+.twostage-bar {
+    align-items: center;
+    background: var(--ts-card);
+    border: 1px solid var(--ts-line);
+    border-radius: var(--ts-radius);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.1rem;
+    padding: 0.8rem 1.4rem;
+    position: sticky;
+    top: 4.25rem;
+    z-index: 15;
+}
+
+.twostage-time,
+.twostage-bigclock {
+    font-size: 1.875rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.twostage-timelow {
+    color: var(--ts-look);
+}
+
+.twostage-timeend {
+    color: var(--ts-stop);
+}
+
+.twostage-barteam {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+    min-width: 6rem;
+    overflow-wrap: anywhere;
+}
+
+.twostage-who {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+}
+
+.twostage-typing .twostage-avatar {
+    outline: 3px solid var(--ts-accent);
+    outline-offset: 2px;
+}
+
+.twostage-saved {
+    background: var(--ts-good-soft);
+    border-radius: 99px;
+    color: var(--ts-good);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    padding: 0.3rem 0.85rem;
+}
+
+.twostage-saved[hidden] {
+    display: none;
+}
+
+.twostage-saved-saving {
+    background: var(--ts-accent-soft);
+    color: var(--ts-accent);
+}
+
+.twostage-saved-unsaved {
+    background: var(--ts-look-soft);
+    color: var(--ts-look);
+}
+
+.twostage-baractions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.twostage-baractions .twostage-btn[hidden],
+.twostage-turn .twostage-btn[hidden] {
+    display: none;
+}
+
+.twostage-askbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-weight: 600;
+    gap: 0.6rem 1rem;
+    justify-content: space-between;
+}
+
+.twostage-askbar[hidden] {
+    display: none;
+}
+
+.twostage-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.twostage-dot {
+    background: var(--ts-card);
+    border: 1.5px solid var(--ts-line);
+    border-radius: 11px;
+    color: var(--ts-soft);
+    font-size: 0.95rem;
+    font-weight: 600;
+    height: 2.375rem;
+    min-width: 2.375rem;
+    padding: 0 0.3rem;
+    position: relative;
+}
+
+.twostage-dot:hover {
+    border-color: var(--ts-accent);
+}
+
+.twostage-dot:focus-visible {
+    outline: 3px solid var(--ts-accent);
+    outline-offset: 2px;
+}
+
+.twostage-dotdone {
+    background: var(--ts-accent-soft);
+    border-color: transparent;
+    color: var(--ts-accent);
+}
+
+.twostage-dotpart {
+    border-color: var(--ts-accent);
+    border-style: dashed;
+    color: var(--ts-accent);
+}
+
+.twostage-dot[aria-current="true"] {
+    background: var(--ts-accent);
+    border-color: var(--ts-accent);
+    border-style: solid;
+    color: var(--ts-on-accent);
+}
+
+.twostage-dotdiffers::after {
+    background: var(--ts-look-dot);
+    border: 2px solid var(--ts-card);
+    border-radius: 50%;
+    content: "";
+    height: 0.85rem;
+    inset-inline-end: -0.3rem;
+    position: absolute;
+    top: -0.3rem;
+    width: 0.85rem;
+}
+
+/* Inactive questions stay laid out, so that pictures in them know their size. */
+.twostage-question {
+    margin: 0;
+    padding: 1.75rem 2rem;
+}
+
+.twostage-away {
+    border: 0;
+    height: 0;
+    overflow: clip;
+    padding-block: 0;
+    visibility: hidden;
+}
+
+/* On the overview the form takes no room, and its gap would be seen twice. */
+.twostage-form:not(:has(.twostage-question:not(.twostage-away))) {
+    margin-top: -1.1rem;
+}
+
+.twostage-qhead {
+    color: var(--ts-soft);
+    display: flex;
+    font-size: 0.9rem;
+    font-weight: 600;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.twostage-qhead h3 {
+    font-size: inherit;
+    font-weight: inherit;
+    margin: 0;
+}
+
+.twostage-qhead h3:focus,
+.twostage-overview h3:focus {
+    outline: none;
+}
+
+.twostage-qbody .que {
+    margin: 0;
+}
+
+.twostage-qbody .que > .info {
+    display: none;
+}
+
+.twostage-qbody .que > .content {
+    margin: 0;
+}
+
+.twostage-qbody .que .formulation {
+    background: transparent;
+    border: 0;
+    color: var(--ts-ink);
+    margin: 0;
+    padding: 0;
+}
+
+.twostage-qbody .que .qtext {
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.twostage-qbody .que .ablock {
+    margin: 0;
+}
+
+.twostage-qbody .que.multichoice .answer > div,
+.twostage-qbody .que.truefalse .answer > div {
+    align-items: center;
+    border: 1.5px solid var(--ts-line);
+    border-radius: 13px;
+    display: flex;
+    font-size: 1.05rem;
+    gap: 0.85rem;
+    margin: 0 0 0.6rem;
+    padding: 0.75rem 1rem;
+    position: relative;
+}
+
+.twostage-qbody .que.multichoice .answer > div:has(input:checked),
+.twostage-qbody .que.truefalse .answer > div:has(input:checked) {
+    background: var(--ts-accent-soft);
+    border-color: var(--ts-accent);
+}
+
+.twostage-qbody .que.multichoice .answer > div:has(input:focus-visible),
+.twostage-qbody .que.truefalse .answer > div:has(input:focus-visible) {
+    outline: 3px solid var(--ts-accent);
+    outline-offset: 2px;
+}
+
+.twostage-qbody .que.multichoice .answer input,
+.twostage-qbody .que.truefalse .answer input {
+    accent-color: var(--ts-accent);
+    flex: none;
+    height: 1.2rem;
+    margin: 0;
+    width: 1.2rem;
+}
+
+.twostage-qbody .que.multichoice .answer input:focus,
+.twostage-qbody .que.truefalse .answer input:focus,
+.twostage-option input:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.twostage-option:has(input:focus-visible) {
+    outline: 3px solid var(--ts-accent);
+    outline-offset: 2px;
+}
+
+.twostage-locked .twostage-qbody {
+    opacity: 0.6;
+}
+
+.twostage-answerline {
+    align-items: center;
+    background: var(--ts-accent-soft);
+    border-radius: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    font-weight: 600;
+    gap: 0.5rem 1rem;
+    justify-content: space-between;
+    margin: 1rem 0 0;
+    overflow-wrap: anywhere;
+    padding: 0.7rem 1rem;
+}
+
+.twostage-answerline[hidden] {
+    display: none;
+}
+
+.twostage-opinions {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.twostage-opinions[hidden] {
+    display: none;
+}
+
+.twostage-vote {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.twostage-vote[hidden] {
+    display: none;
+}
+
+.twostage-vote .twostage-btn {
+    flex: 1 1 9rem;
+}
+
+.twostage-agree[aria-pressed="true"] {
+    background: var(--ts-good-soft);
+    border-color: var(--ts-good);
+    color: var(--ts-good);
+}
+
+.twostage-differ[aria-pressed="true"] {
+    background: var(--ts-look-soft);
+    border-color: var(--ts-look);
+    color: var(--ts-look);
+}
+
+.twostage-reason label {
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.twostage-reason .twostage-field {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.twostage-mates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.twostage-mate {
+    align-items: center;
+    display: flex;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.twostage-mate small {
+    color: var(--ts-soft);
+    display: block;
+    font-size: 0.85rem;
+}
+
+.twostage-matename {
+    display: block;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.twostage-mate-agrees small {
+    color: var(--ts-good);
+}
+
+.twostage-mate-differs small {
+    color: var(--ts-look);
+}
+
+.twostage-reasons p {
+    background: var(--ts-look-soft);
+    border-radius: 12px;
+    margin: 0 0 0.5rem;
+    overflow-wrap: anywhere;
+    padding: 0.65rem 0.95rem;
+}
+
+.twostage-reasons:empty {
+    display: none;
+}
+
+.twostage-overviewlist {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0 0 1.25rem;
+    padding: 0;
+}
+
+.twostage-overviewitem {
+    align-items: center;
+    background: var(--ts-card);
+    border: 1.5px solid var(--ts-line);
+    border-radius: 12px;
+    color: var(--ts-ink);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    padding: 0.65rem 1rem;
+    text-align: start;
+    width: 100%;
+}
+
+.twostage-overviewitem > :first-child {
+    flex: 1;
+    font-weight: 600;
+}
+
+.twostage-overviewitem:hover {
+    border-color: var(--ts-accent);
+}
+
+.twostage-overviewitem:focus-visible {
+    outline: 3px solid var(--ts-accent);
+    outline-offset: 2px;
+}
+
+.twostage-item-empty,
+.twostage-item-partial {
+    background: var(--ts-look-soft);
+    border-color: transparent;
+}
+
+.twostage-turn {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.twostage-turn > :first-child {
+    margin-inline-end: auto;
+}
+
+.twostage-handlist {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.twostage-versions {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    margin-bottom: 1.25rem;
+}
+
+.twostage-versions > div {
+    border: 1.5px solid var(--ts-line);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+    padding: 0.8rem 1rem;
+}
+
+.twostage-versions h4 {
+    color: var(--ts-soft);
+    font-size: 0.9rem;
+}
+
+.twostage-versions p {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.twostage-teamclock {
+    color: var(--ts-ink);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
 @media (max-width: 575.98px) {
     .twostage-card {
         border-radius: 14px;
@@ -886,6 +1376,49 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
 
     .twostage-big {
         font-size: 1.4rem;
+    }
+
+    .twostage-bar {
+        gap: 0.4rem 0.8rem;
+        padding: 0.7rem 1rem;
+    }
+
+    .twostage-time {
+        font-size: 1.55rem;
+    }
+
+    .twostage-barteam {
+        flex: 0 1 auto;
+    }
+
+    .twostage-who {
+        flex: 1 1 auto;
+    }
+
+    .twostage-who .twostage-avatar {
+        height: 1.8rem;
+        width: 1.8rem;
+    }
+
+    .twostage-question {
+        padding: 1.2rem 1.1rem;
+    }
+
+    .twostage-away {
+        padding-block: 0;
+    }
+
+    .twostage-qbody .que .qtext {
+        font-size: 1.125rem;
+    }
+
+    .twostage-mates {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .twostage-turn .twostage-btn {
+        padding-inline: 0.8rem;
     }
 
     .twostage-suboptions {

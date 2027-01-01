@@ -288,8 +288,8 @@ final class access {
             throw new refusal('absent');
         }
         if (!$member->admitted) {
-            $quiz = source_quiz::of($activity);
             // Without the quiz nobody can be writing alone any more. The round goes on.
+            $quiz = source_quiz::of($activity);
             if ($quiz && !$quiz->is_done($userid)) {
                 throw new refusal('alone');
             }

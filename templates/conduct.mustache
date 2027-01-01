@@ -26,8 +26,10 @@
 
     Context variables required for this template:
     * cmid, groupid - Activity and the group shown.
-    * version, board - Content, see mod_twostage/conduct_board.
-    * size - Wanted size of a team.
+    * now - Time of the server.
+* version, board - Content, see mod_twostage/conduct_board.
+    * minutes - Time of the round.
+* size - Wanted size of a team.
     * groups - Groups of the course: id, name.
     * canmix - Whether the person may form teams by results.
 
@@ -37,13 +39,14 @@
         "groupid": 0,
         "version": "abc",
         "size": 4,
+    "minutes": 30,
         "groups": [{"id": 3, "name": "Lab 1"}],
         "canmix": true,
         "board": {"summary": {"all": 20, "done": 18, "percent": 90, "figures": [{"name": "Still writing", "value": 2}]},
             "check": [], "ready": true, "teams": [], "hasteams": false, "free": [], "freecount": 0, "nobody": false}
     }
 }}
-<div class="twostage" data-region="twostage-conduct" data-cmid="{{cmid}}" data-groupid="{{groupid}}" data-version="{{version}}"
+<div class="twostage" data-region="twostage-conduct" data-cmid="{{cmid}}" data-groupid="{{groupid}}" data-version="{{version}}" data-now="{{now}}"
     data-changed="{{#str}} changed, mod_twostage {{/str}}">
     {{> mod_twostage/alert }}
     <div class="visually-hidden" role="status" data-region="said"></div>
@@ -117,6 +120,13 @@
                 <button type="submit" class="twostage-btn twostage-main" value="rename">{{#str}} savechanges {{/str}}</button>
                 <button type="submit" class="twostage-btn" value="cancel" formnovalidate>{{#str}} cancel {{/str}}</button>
             </div>
+            <div class="twostage-actions twostage-gap" data-region="clockonly">
+                <button type="submit" class="twostage-btn" value="start" formnovalidate>{{#str}} startteam, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="pause" formnovalidate>{{#str}} pause, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="resume" formnovalidate>{{#str}} resume, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="extend" formnovalidate>{{#str}} extend, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn twostage-danger" value="end" formnovalidate>{{#str}} end, mod_twostage {{/str}}</button>
+            </div>
             <div class="twostage-gap" data-region="formedonly">
                 <label for="twostage-team-into">{{#str}} jointeams, mod_twostage {{/str}}</label>
                 <div class="twostage-actions">
@@ -137,6 +147,38 @@
             <p>{{#str}} removeall_text, mod_twostage {{/str}}</p>
             <div class="twostage-actions">
                 <button type="submit" class="twostage-btn twostage-danger" value="removeall">{{#str}} removeall_do, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="cancel">{{#str}} cancel {{/str}}</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="twostage-dialog" data-dialog="start" aria-labelledby="twostage-start-title">
+        <form method="dialog" data-form="clock">
+            <h3 id="twostage-start-title" class="twostage-title">{{#str}} startround, mod_twostage {{/str}}</h3>
+            <p>{{#str}} start_sure, mod_twostage, {{minutes}} {{/str}}</p>
+            <div class="twostage-note" data-region="open" hidden><strong>{{#str}} start_open, mod_twostage {{/str}}</strong><ul data-region="openlist"></ul></div>
+            <div class="twostage-actions">
+                <button type="submit" class="twostage-btn twostage-main" value="start">{{#str}} startnow, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="cancel">{{#str}} cancel {{/str}}</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="twostage-dialog" data-dialog="extend" aria-labelledby="twostage-extend-title">
+        <form method="dialog" data-form="clock">
+            <h3 id="twostage-extend-title" class="twostage-title">{{#str}} extend, mod_twostage {{/str}}</h3>
+            <label>{{#str}} extend_minutes, mod_twostage {{/str}} <input type="number" name="minutes" min="1" max="120" value="5" class="twostage-field twostage-short"></label>
+            <div class="twostage-actions twostage-gap">
+                <button type="submit" class="twostage-btn twostage-main" value="extend">{{#str}} extend_do, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="cancel" formnovalidate>{{#str}} cancel {{/str}}</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="twostage-dialog" data-dialog="end" aria-labelledby="twostage-end-title">
+        <form method="dialog" data-form="clock">
+            <h3 id="twostage-end-title" class="twostage-title">{{#str}} end, mod_twostage {{/str}}</h3>
+            <p>{{#str}} end_sure, mod_twostage {{/str}}</p>
+            <div class="twostage-actions">
+                <button type="submit" class="twostage-btn twostage-danger" value="end">{{#str}} end_do, mod_twostage {{/str}}</button>
                 <button type="submit" class="twostage-btn" value="cancel">{{#str}} cancel {{/str}}</button>
             </div>
         </form>

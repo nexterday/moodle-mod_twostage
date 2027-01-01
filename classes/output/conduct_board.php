@@ -31,6 +31,7 @@ use core\output\templatable;
 use mod_twostage\local\access;
 use mod_twostage\local\activity;
 use mod_twostage\local\presence;
+use mod_twostage\local\round_service;
 use mod_twostage\local\source_quiz;
 use mod_twostage\local\start_check;
 use mod_twostage\local\team_state;
@@ -51,6 +52,9 @@ final class conduct_board implements renderable, templatable {
 
     /** @var stdClass[] Teams. */
     private array $teams;
+
+    /** @var stdClass[] Number of questions and of answers by team. */
+    private array $counts;
 
     /**
      * Loads people and teams the current person may see.
@@ -77,6 +81,18 @@ final class conduct_board implements renderable, templatable {
         $this->teams = array_filter(
             access::staff_teams($activity),
             fn($team) => !$groupid || (int)$team->groupid === $groupid || $this->has_people($team)
+        );
+        foreach ($this->teams as $id => $team) {
+            $this->teams[$id] = round_service::settle($activity, $team);
+        }
+        $this->counts = $DB->get_records_sql(
+            "SELECT a.teamid, COUNT(1) AS total, SUM(CASE WHEN a.revision > 0 AND a.summary IS NOT NULL
+                    AND a.status <> 'empty' THEN 1 ELSE 0 END) AS done
+               FROM {twostage_answer} a
+               JOIN {twostage_team} t ON t.id = a.teamid
+              WHERE t.twostageid = ? AND a.status <> 'info'
+           GROUP BY a.teamid",
+            [$activity->id()]
         );
         $this->progress = source_quiz::of($activity)?->progress(array_keys($this->people))
             ?? array_map(fn() => (object)['state' => source_quiz::DONE, 'until' => 0], $this->people);
@@ -109,23 +125,67 @@ final class conduct_board implements renderable, templatable {
                 $free[] = $this->person($person, 0);
             }
         }
-        $check = start_check::look(
-            $this->activity,
-            $this->teams,
-            array_column($this->people, 'name', 'id'),
-            $this->members,
-            $this->progress
-        );
+        $waiting = array_filter($this->teams, fn($team) => $team->state === team_state::FORMED);
+        $check = $waiting || !$this->teams ? $this->check($this->teams) : [];
         return [
             'summary' => $this->summary(),
+            'round' => $this->round(count($waiting), (bool)array_filter($check, fn($item) => $item['stop'])),
+            'before' => $waiting || !$this->teams,
             'check' => $check,
             'ready' => !$check,
             'teams' => array_values(array_map(fn($team) => $this->team($team, $byteam[$team->id] ?? []), $this->teams)),
             'hasteams' => (bool)$this->teams,
-            'canremove' => (bool)array_filter($this->teams, fn($team) => $team->state === team_state::FORMED),
+            'canremove' => (bool)$waiting,
             'free' => $free,
             'freecount' => count($free),
             'nobody' => !$this->people,
+        ];
+    }
+
+    /**
+     * Teams on the page.
+     *
+     * @return stdClass[]
+     */
+    public function teams(): array {
+        return $this->teams;
+    }
+
+    /**
+     * What is still open before some teams start.
+     *
+     * @param stdClass[] $teams Teams.
+     * @return array[] See start_check::look().
+     */
+    public function check(array $teams): array {
+        $people = array_column($this->people, 'name', 'id');
+        return start_check::look($this->activity, $teams, $people, $this->members, $this->progress);
+    }
+
+    /**
+     * State of the clock for all teams on the page together.
+     *
+     * @param int $waiting Number of teams that have not started.
+     * @param bool $blocked Whether something prevents the start.
+     * @return array
+     */
+    private function round(int $waiting, bool $blocked): array {
+        $states = array_count_values(array_column($this->teams, 'state'));
+        $running = $states[team_state::RUNNING] ?? 0;
+        $paused = $states[team_state::PAUSED] ?? 0;
+        $done = ($states[team_state::HANDEDIN] ?? 0) + ($states[team_state::MARKED] ?? 0);
+        $ends = array_column(array_filter($this->teams, fn($team) => $team->state === team_state::RUNNING), 'timeend');
+        return [
+            'begun' => $running + $paused + $done > 0,
+            'over' => $done > 0 && !$running && !$paused && !$waiting,
+            'canstart' => $waiting && !$blocked,
+            'waiting' => $waiting,
+            'running' => $running,
+            'paused' => $paused,
+            'done' => $done,
+            'active' => $running + $paused,
+            'timeend' => $ends ? (int)max($ends) : 0,
+            'minutes' => (int)round($this->activity->record->timelimit / MINSECS),
         ];
     }
 
@@ -209,6 +269,14 @@ final class conduct_board implements renderable, templatable {
             'count' => count($people),
             'empty' => !$people,
             'cansplit' => count($people) >= 4,
+            'running' => $team->state === team_state::RUNNING,
+            'paused' => $team->state === team_state::PAUSED,
+            'timeend' => $team->state === team_state::RUNNING ? (int)$team->timeend : 0,
+            'answered' => $team->state === team_state::FORMED || !$team->qubaid ? '' : get_string(
+                'answeredof',
+                'mod_twostage',
+                (object)['done' => (int)($this->counts[$team->id]->done ?? 0), 'all' => (int)($this->counts[$team->id]->total ?? 0)]
+            ),
         ];
     }
 }

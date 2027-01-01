@@ -42,8 +42,24 @@ export const init = () => {
     const live = new Live(root, 'get_conduct', {cmid, groupid}, {
         interval: 5000,
         busy: () => dragged !== null || working,
-        after: () => prepare(),
+        after: () => {
+            tick();
+            prepare();
+        },
     });
+    live.offset = Number(root.dataset.now) - Date.now() / 1000;
+
+    /**
+     * Moves all clocks on.
+     */
+    const tick = () => content.querySelectorAll('[data-end]').forEach((clock) => {
+        const left = Math.max(0, Math.ceil(Number(clock.dataset.end) - Date.now() / 1000 - live.offset));
+        clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        clock.classList.toggle('twostage-timelow', left <= 300 && left > 60);
+        clock.classList.toggle('twostage-timeend', left <= 60);
+    });
+    setInterval(tick, 1000);
+    tick();
 
     /**
      * Lets the server prepare answer sheets in small portions, so that the start is quick.
@@ -67,19 +83,20 @@ export const init = () => {
     };
 
     /**
-     * Sends a change of teams and shows the result.
+     * Sends a change and shows the result.
      *
+     * @param {string} service
      * @param {string} action
      * @param {object} args
      */
-    const arrange = async(action, args = {}) => {
+    const change = async(service, action, args = {}) => {
         if (working) {
             return;
         }
         working = true;
         root.setAttribute('aria-busy', 'true');
         try {
-            const piece = await call('arrange', {cmid, groupid, action, ...args}, {active: true, timeout: 20000});
+            const piece = await call(service, {cmid, groupid, action, ...args}, {active: true, timeout: 20000});
             live.key = opener;
             live.show(piece);
             live.alert.clear(true);
@@ -94,6 +111,9 @@ export const init = () => {
         working = false;
         root.removeAttribute('aria-busy');
     };
+
+    const arrange = (action, args) => change('arrange', action, args);
+    const clock = (action, args) => change('conduct', action, args);
 
     /**
      * Fills a list with the teams on the page.
@@ -111,6 +131,22 @@ export const init = () => {
     const openers = {
         form: () => null,
         removeall: () => null,
+        start: (box, data) => {
+            box.dataset.teamid = data.teamid;
+            const open = [...content.querySelectorAll('[data-check]')].map((element) => element.textContent);
+            box.querySelector('[data-region="open"]').hidden = !open.length;
+            box.querySelector('[data-region="openlist"]').replaceChildren(...open.map((text) => {
+                const row = document.createElement('li');
+                row.textContent = text;
+                return row;
+            }));
+        },
+        extend: (box, data) => {
+            box.dataset.teamid = data.teamid;
+        },
+        end: (box, data) => {
+            box.dataset.teamid = data.teamid;
+        },
         person: (box, data) => {
             box.querySelector('[data-fill="name"]').textContent = data.name;
             box.querySelector('[data-fill="status"]').textContent = data.status;
@@ -136,6 +172,12 @@ export const init = () => {
             box.querySelector('[value="join"]').disabled = !select.options.length;
             box.querySelector('[value="split"]').hidden = !data.cansplit;
             box.querySelector('[data-region="formedonly"]').hidden = !data.formed;
+            box.querySelector('[data-region="clockonly"]').hidden = !data.formed && !data.running && !data.paused;
+            box.querySelector('[value="start"]').hidden = !data.formed;
+            box.querySelector('[value="pause"]').hidden = !data.running;
+            box.querySelector('[value="resume"]').hidden = !data.paused;
+            box.querySelector('[value="extend"]').hidden = Boolean(data.formed);
+            box.querySelector('[value="end"]').hidden = Boolean(data.formed);
         },
     };
 
@@ -145,6 +187,11 @@ export const init = () => {
             opener = button.dataset.key;
             openers[button.dataset.open](dialog(button.dataset.open), button.dataset);
             dialog(button.dataset.open).showModal();
+        }
+        const direct = event.target.closest('[data-clock]');
+        if (direct) {
+            opener = direct.dataset.key;
+            clock(direct.dataset.clock);
         }
     });
 
@@ -163,12 +210,30 @@ export const init = () => {
             userid: Number(box.dataset.userid),
             teamid: action === 'personmove' ? Number(form.elements.teamid.value) : 0,
         }),
-        team: (action, form, box) => arrange(action, {
+        clock: (action, form, box) => clock(action, {
             teamid: Number(box.dataset.teamid),
-            number: action === 'join' ? Number(form.elements.into.value) : 0,
-            name: form.elements.name.value,
-            place: form.elements.place.value,
+            minutes: Number(form.elements.minutes?.value ?? 0),
+            confirmed: true,
         }),
+        team: (action, form, box) => {
+            const teamid = Number(box.dataset.teamid);
+            if (['start', 'extend', 'end'].includes(action)) {
+                // These ask once more.
+                openers[action](dialog(action), {teamid});
+                setTimeout(() => dialog(action).showModal());
+                return;
+            }
+            if (action === 'pause' || action === 'resume') {
+                clock(action, {teamid});
+                return;
+            }
+            arrange(action, {
+                teamid,
+                number: action === 'join' ? Number(form.elements.into.value) : 0,
+                name: form.elements.name.value,
+                place: form.elements.place.value,
+            });
+        },
     };
 
     root.addEventListener('submit', (event) => {
