@@ -2,6 +2,12 @@
 
 **Students answer a quiz alone. Then they answer the same questions again, as a team, while everybody still remembers what they wrote.**
 
+After a usual exam, everybody goes home and the questions are forgotten. In a two-stage exam, also called a collaborative exam, people first show what
+they know on their own. Then they have to explain their answers to each other and agree on one.
+
+**Use it** for a practice test, a quiz in class or a midterm, when everybody is in the same room and you have about 20 to 30 minutes left for a second
+round. **Do not use it** when people sit in different places, or for an exam that counts if your regulations do not allow a team mark.
+
 <img src="docs/images/overview.svg" width="100%" alt="Usual exam: four people answer B, A, B and C, and go home. Two-stage exam: the same four answer alone first, then sit together and agree on one shared answer, B.">
 
 The first part is a normal Moodle quiz. This activity adds the second part: it forms the teams, gives each team one shared answer sheet, keeps the
@@ -10,8 +16,6 @@ time for the whole room and works out the marks. The quiz itself is only read, n
 Here is one question, first alone and then as a team:
 
 <img src="docs/images/idea.svg" width="100%" alt="Animation of 15 seconds. Four people answer alone whether twice the speed means double or four times the kinetic energy. As a team they start with double. Mara says that the speed is squared, Samira concludes that it is four times as much, and Tom agrees. The team changes the answer to four times, and it is saved.">
-
-It is made for practice tests and midterms with everybody in one room. Use it for an exam that counts only if your regulations allow a team mark.
 
 ## What the team sees
 
