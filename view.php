@@ -1,0 +1,48 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Start page of the activity.
+ *
+ * @package    mod_twostage
+ * @copyright  2027 Nexterday {@link https://github.com/nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+use mod_twostage\local\activity;
+use mod_twostage\local\access;
+
+require(__DIR__ . '/../../config.php');
+
+$id = required_param('id', PARAM_INT);
+$activity = activity::from_cmid($id);
+require_login($activity->course, true, $activity->cm);
+require_capability('mod/twostage:view', $activity->context);
+
+$PAGE->set_url('/mod/twostage/view.php', ['id' => $id]);
+$PAGE->set_title($activity->name());
+$PAGE->set_heading(format_string($activity->course->fullname, true, ['context' => $activity->context]));
+
+\mod_twostage\event\course_module_viewed::create([
+    'objectid' => $activity->id(),
+    'context' => $activity->context,
+])->trigger();
+(new completion_info($activity->course))->set_module_viewed($activity->cm);
+
+echo $OUTPUT->header();
+echo $OUTPUT->notification(get_string('notready', 'mod_twostage'), 'info', false);
+echo $OUTPUT->footer();
