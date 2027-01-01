@@ -24,6 +24,7 @@
  */
 
 use mod_twostage\local\activity;
+use mod_twostage\local\question_choice;
 use mod_twostage\local\team_state;
 
 /**
@@ -31,20 +32,18 @@ use mod_twostage\local\team_state;
  */
 class mod_twostage_generator extends testing_module_generator {
     /**
-     * Creates an activity. All places of the quiz are chosen unless the record names some.
+     * Creates an activity. All usable questions are chosen unless the record names some.
      *
      * @param array|stdClass|null $record Settings; slots can hold a list of places.
      * @param array|null $options Options of the course module.
      * @return stdClass
      */
     public function create_instance($record = null, ?array $options = null) {
-        global $DB;
         $record = (object)(array)$record;
         $slots = $record->slots ?? null;
         unset($record->slots);
         $defaults = [
             'preset' => 'exam',
-            'behaviour' => 'deferredfeedback',
             'scoring' => activity::SCORING_TEAM,
             'weight' => 85,
             'neverworse' => 1,
@@ -61,16 +60,8 @@ class mod_twostage_generator extends testing_module_generator {
             $record->$name ??= $value;
         }
         $instance = parent::create_instance($record, $options);
-        $order = 0;
-        foreach ($DB->get_records('quiz_slots', ['quizid' => $instance->quizid], 'slot') as $place) {
-            if ($slots === null || in_array((int)$place->slot, $slots, true)) {
-                $DB->insert_record('twostage_question', (object)[
-                    'twostageid' => $instance->id,
-                    'slot' => $place->slot,
-                    'sortorder' => ++$order,
-                    'maxmark' => $place->maxmark,
-                ]);
-            }
+        if ($slots !== null) {
+            question_choice::save(activity::from_id((int)$instance->id), $slots);
         }
         return $instance;
     }

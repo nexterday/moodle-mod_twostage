@@ -44,5 +44,12 @@ $PAGE->set_heading(format_string($activity->course->fullname, true, ['context' =
 (new completion_info($activity->course))->set_module_viewed($activity->cm);
 
 echo $OUTPUT->header();
-echo $OUTPUT->notification(get_string('notready', 'mod_twostage'), 'info', false);
+echo html_writer::start_div('twostage');
+if (access::may($activity, 'conduct')) {
+    $panel = new \mod_twostage\output\setup_panel($activity);
+    echo $OUTPUT->render_from_template('mod_twostage/setup_panel', $panel->export_for_template($OUTPUT));
+} else {
+    echo $OUTPUT->notification(get_string('notready', 'mod_twostage'), 'info', false);
+}
+echo html_writer::end_div();
 echo $OUTPUT->footer();

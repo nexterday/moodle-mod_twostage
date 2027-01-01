@@ -1,0 +1,410 @@
+/*
+This file is part of Moodle - https://moodle.org/
+
+Moodle is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Moodle is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+Styles of the two-stage exam. Every class begins with twostage-, and nothing of Moodle or a theme is changed.
+
+@package    mod_twostage
+@copyright  2027 Nexterday {@link https://github.com/nexterday}
+@author     Nexterday
+@license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+*/
+.twostage {
+    --ts-bg: #f6f7f9;
+    --ts-card: #fff;
+    --ts-ink: #1b2230;
+    --ts-soft: #566073;
+    --ts-line: #e0e5ec;
+    --ts-field: #7c8799;
+    --ts-accent: #3b5bdb;
+    --ts-accent-soft: #eaeffd;
+    --ts-on-accent: #fff;
+    --ts-good: #0e7350;
+    --ts-good-soft: #e3f5ee;
+    --ts-look: #8a5000;
+    --ts-look-soft: #fdf1dc;
+    --ts-look-dot: #e8930c;
+    --ts-stop: #b42318;
+    --ts-stop-soft: #fdeceb;
+    --ts-radius: 18px;
+    color: var(--ts-ink);
+}
+
+[data-bs-theme="dark"] .twostage {
+    --ts-bg: #12161e;
+    --ts-card: #1b212c;
+    --ts-ink: #edf0f6;
+    --ts-soft: #a9b3c4;
+    --ts-line: #323b4b;
+    --ts-field: #8a96aa;
+    --ts-accent: #9db1ff;
+    --ts-accent-soft: #26304d;
+    --ts-on-accent: #12161e;
+    --ts-good: #5fd3a8;
+    --ts-good-soft: #17362c;
+    --ts-look: #f0bd68;
+    --ts-look-soft: #3b2f18;
+    --ts-look-dot: #f0a62e;
+    --ts-stop: #ff9d94;
+    --ts-stop-soft: #46201e;
+}
+
+.twostage-card {
+    background: var(--ts-card);
+    border: 1px solid var(--ts-line);
+    border-radius: var(--ts-radius);
+    color: var(--ts-ink);
+    margin-bottom: 1.25rem;
+    padding: 1.5rem 1.75rem;
+}
+
+.twostage-cardhead {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    justify-content: space-between;
+}
+
+.twostage-title {
+    color: inherit;
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 0 0 0.5rem;
+}
+
+.twostage-soft {
+    color: var(--ts-soft);
+}
+
+.twostage-note {
+    background: var(--ts-look-soft);
+    border-radius: 12px;
+    color: var(--ts-ink);
+    margin: 0 0 1rem;
+    padding: 0.7rem 1rem;
+}
+
+.twostage-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.twostage-actions[hidden] {
+    display: none;
+}
+
+.twostage-btn {
+    align-items: center;
+    background: var(--ts-card);
+    border: 1.5px solid var(--ts-field);
+    border-radius: 12px;
+    color: var(--ts-ink);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 0.95rem;
+    font-weight: 600;
+    gap: 0.45rem;
+    justify-content: center;
+    line-height: 1.3;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.twostage a.twostage-btn {
+    text-decoration: none;
+}
+
+.twostage-btn:hover {
+    background: var(--ts-accent-soft);
+    border-color: var(--ts-accent);
+    color: var(--ts-ink);
+    text-decoration: none;
+}
+
+.twostage-btn:active {
+    transform: translateY(1px);
+}
+
+.twostage-btn:focus-visible {
+    box-shadow: 0 0 0 3px var(--ts-card), 0 0 0 6px var(--ts-accent);
+    outline: 2px solid transparent;
+}
+
+.twostage-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.twostage-main {
+    background: var(--ts-accent);
+    border-color: var(--ts-accent);
+    color: var(--ts-on-accent);
+}
+
+.twostage-main:hover {
+    background: var(--ts-accent);
+    color: var(--ts-on-accent);
+    filter: brightness(1.08);
+}
+
+.twostage-small {
+    font-size: 0.875rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.85rem;
+}
+
+.twostage-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.25rem;
+    margin: 0.5rem 0 1.25rem;
+}
+
+.twostage-facts dt {
+    color: var(--ts-soft);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.twostage-facts dd {
+    font-weight: 600;
+    margin: 0;
+}
+
+.twostage-checks,
+.twostage-picklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.twostage-check {
+    align-items: flex-start;
+    border-top: 1px solid var(--ts-line);
+    display: flex;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+}
+
+.twostage-checktext {
+    flex: 1;
+    min-width: 0;
+}
+
+.twostage-checktext > span {
+    color: var(--ts-soft);
+    display: block;
+    font-size: 0.95rem;
+}
+
+.twostage-sign {
+    background: var(--ts-good-soft);
+    border-radius: 50%;
+    color: var(--ts-good);
+    flex: none;
+    font-weight: 700;
+    height: 1.6rem;
+    line-height: 1.6rem;
+    text-align: center;
+    width: 1.6rem;
+}
+
+.twostage-sign::before {
+    content: "\2713";
+}
+
+.twostage-look > .twostage-sign {
+    background: var(--ts-look-soft);
+    color: var(--ts-look);
+}
+
+.twostage-look > .twostage-sign::before {
+    content: "i";
+}
+
+.twostage-stop > .twostage-sign {
+    background: var(--ts-stop-soft);
+    color: var(--ts-stop);
+}
+
+.twostage-stop > .twostage-sign::before {
+    content: "!";
+}
+
+.twostage-level {
+    background: var(--ts-good-soft);
+    border-radius: 99px;
+    color: var(--ts-good);
+    font-size: 0.82rem;
+    font-weight: 600;
+    justify-self: start;
+    padding: 0.1rem 0.7rem;
+}
+
+.twostage-level.twostage-look {
+    background: var(--ts-look-soft);
+    color: var(--ts-look);
+}
+
+.twostage-level.twostage-stop {
+    background: var(--ts-stop-soft);
+    color: var(--ts-stop);
+}
+
+/* Cards to choose from in the settings form. The radio button of Moodle stays and is part of the card. */
+.twostage-choice {
+    display: grid;
+    gap: 0.3rem;
+    justify-items: start;
+}
+
+.twostage-choicename {
+    font-weight: 650;
+}
+
+.twostage-choicetext,
+.twostage-choicenote {
+    font-size: 0.925rem;
+}
+
+.twostage-choicenote {
+    color: var(--ts-soft);
+}
+
+.mform label:has(> .twostage-choice),
+.mform .form-check:has(.twostage-choice) {
+    display: flex;
+    flex: 1 1 100%;
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.mform label:has(> .twostage-choice) {
+    border: 1.5px solid #c9d0db;
+    border-radius: 14px;
+    cursor: pointer;
+    margin-bottom: 0.6rem;
+    padding: 0.9rem 1rem;
+    width: 100%;
+}
+
+[data-bs-theme="dark"] .mform label:has(> .twostage-choice) {
+    border-color: #4a5569;
+}
+
+.mform label:has(> .twostage-choice):has(input:checked) {
+    border-color: #3b5bdb;
+    box-shadow: inset 0 0 0 1px #3b5bdb;
+}
+
+[data-bs-theme="dark"] .mform label:has(> .twostage-choice):has(input:checked) {
+    border-color: #9db1ff;
+    box-shadow: inset 0 0 0 1px #9db1ff;
+}
+
+.twostage-example {
+    background: var(--ts-accent-soft);
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+}
+
+/* Choice of the questions. */
+.twostage-picklist {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.twostage-pick {
+    align-items: flex-start;
+    border: 1.5px solid var(--ts-line);
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+}
+
+.twostage-pick input {
+    accent-color: var(--ts-accent);
+    flex: none;
+    height: 1.2rem;
+    margin-top: 0.15rem;
+    width: 1.2rem;
+}
+
+.twostage-pick:has(input:checked) {
+    background: var(--ts-accent-soft);
+    border-color: var(--ts-accent);
+}
+
+.twostage-pick.twostage-off {
+    cursor: default;
+}
+
+.twostage-number {
+    color: var(--ts-soft);
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    min-width: 1.5rem;
+}
+
+.twostage-picktext {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.twostage-picktext .twostage-soft,
+.twostage-why {
+    font-size: 0.9rem;
+}
+
+.twostage-pickname {
+    font-weight: 600;
+}
+
+.twostage-why {
+    color: var(--ts-look);
+}
+
+.twostage-estimate {
+    font-weight: 600;
+    min-height: 1.5rem;
+}
+
+@media (max-width: 575.98px) {
+    .twostage-card {
+        border-radius: 14px;
+        padding: 1.1rem 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .twostage-btn {
+        transition: none;
+    }
+}

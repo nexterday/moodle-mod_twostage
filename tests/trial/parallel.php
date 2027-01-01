@@ -91,14 +91,9 @@ $quizid = $DB->get_field('quiz', 'id', ['course' => $course->id], IGNORE_MULTIPL
 $module = create_module((object)[
     'modulename' => 'twostage', 'course' => $course->id, 'section' => 1, 'visible' => 1, 'name' => 'Parallel typing',
     'introeditor' => ['text' => '', 'format' => FORMAT_HTML, 'itemid' => 0], 'quizid' => $quizid, 'preset' => 'exam',
-    'behaviour' => 'deferredfeedback', 'cmidnumber' => '', 'groupmode' => 0, 'groupingid' => 0,
+    'timelimit' => 1800, 'cmidnumber' => '', 'groupmode' => 0, 'groupingid' => 0,
 ]);
 $activity = activity::from_id((int)$module->instance);
-foreach ($DB->get_records('quiz_slots', ['quizid' => $quizid], 'slot') as $place) {
-    $DB->insert_record('twostage_question', (object)[
-        'twostageid' => $activity->id(), 'slot' => $place->slot, 'sortorder' => $place->slot, 'maxmark' => $place->maxmark,
-    ]);
-}
 $now = time();
 $teamid = $DB->insert_record('twostage_team', (object)[
     'twostageid' => $activity->id(), 'name' => 'T', 'place' => '', 'code' => '', 'origin' => 'hand', 'state' => 'formed',
