@@ -1368,6 +1368,106 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
     font-weight: 700;
 }
 
+/* Marking and results. */
+.twostage-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.twostage-tab {
+    background: var(--ts-card);
+    border: 1.5px solid var(--ts-line);
+    border-radius: 99px;
+    color: var(--ts-ink);
+    font-weight: 600;
+    padding: 0.45rem 1rem;
+    text-decoration: none;
+}
+
+.twostage-tab:hover {
+    border-color: var(--ts-accent);
+    color: var(--ts-ink);
+}
+
+.twostage-tab:focus-visible {
+    outline: 3px solid var(--ts-accent);
+    outline-offset: 2px;
+}
+
+.twostage-tab[aria-current="page"] {
+    background: var(--ts-accent);
+    border-color: var(--ts-accent);
+    color: var(--ts-on-accent);
+}
+
+.twostage-count {
+    font-weight: 400;
+    margin-inline-start: 0.3rem;
+}
+
+.twostage-markform {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.twostage-again .que .qtext {
+    display: none;
+}
+
+.twostage-table {
+    border-collapse: collapse;
+    margin-top: 1rem;
+    width: 100%;
+}
+
+.twostage-table th,
+.twostage-table td {
+    border: 0;
+    border-bottom: 1px solid var(--ts-line);
+    padding: 0.6rem 0.75rem;
+    text-align: start;
+    vertical-align: middle;
+}
+
+.twostage-table tr:last-child th,
+.twostage-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.twostage-table thead th {
+    border-bottom: 1px solid var(--ts-line);
+    color: var(--ts-soft);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.twostage-table tbody th {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.twostage-table tbody th .twostage-avatar {
+    margin-inline-end: 0.4rem;
+}
+
+.twostage-table .twostage-figure {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+}
+
+.twostage-table .twostage-do {
+    text-align: end;
+}
+
+.twostage-cardhead + .twostage-note,
+.twostage-cardhead + .twostage-qbody,
+.twostage-cardhead + p {
+    margin-top: 1rem;
+}
+
 @media (max-width: 575.98px) {
     .twostage-card {
         border-radius: 14px;
@@ -1435,5 +1535,59 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
 
     .twostage-pulse {
         animation: none;
+    }
+}
+
+/* A table with seven columns does not fit on a phone. Each person becomes a small card. */
+@media (max-width: 767.98px) {
+    .twostage-table thead {
+        display: none;
+    }
+
+    .twostage-table tbody tr {
+        border-bottom: 1px solid var(--ts-line);
+        display: grid;
+        gap: 0.5rem 0.75rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 0.9rem 0;
+    }
+
+    .twostage-table tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .twostage-table tbody th,
+    .twostage-table tbody td {
+        border: 0;
+        padding: 0;
+        text-align: start;
+    }
+
+    .twostage-table tbody th {
+        align-self: center;
+        grid-column: 1 / 3;
+    }
+
+    .twostage-table .twostage-do {
+        grid-column: 3;
+        grid-row: 1;
+        text-align: end;
+    }
+
+    .twostage-table tbody .twostage-figure {
+        grid-row: 2;
+        text-align: start;
+    }
+
+    .twostage-table .twostage-wide {
+        grid-column: 2 / 4;
+    }
+
+    .twostage-table td[data-label]::before {
+        color: var(--ts-soft);
+        content: attr(data-label);
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 400;
     }
 }

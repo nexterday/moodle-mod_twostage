@@ -28,6 +28,7 @@ namespace mod_twostage\output;
 use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
+use mod_twostage\local\access;
 use mod_twostage\local\activity;
 use mod_twostage\local\finding;
 use mod_twostage\local\setup_check;
@@ -66,6 +67,10 @@ final class setup_panel implements renderable, templatable {
                 'alone' => (int)$this->activity->record->weight,
                 'team' => 100 - (int)$this->activity->record->weight,
             ]),
+            'ended' => in_array($this->activity->record->state, [activity::ENDED, activity::RELEASED], true),
+            'reporturl' => access::may($this->activity, 'viewreports')
+                ? (new \moodle_url('/mod/twostage/report.php', ['id' => $cmid]))->out(false)
+                : null,
             'conducturl' => (new \moodle_url('/mod/twostage/conduct.php', ['id' => $cmid]))->out(false),
             'questionsurl' => $edit ? (new \moodle_url('/mod/twostage/questions.php', ['id' => $cmid]))->out(false) : null,
             'settingsurl' => $edit ? (new \moodle_url('/course/modedit.php', ['update' => $cmid]))->out(false) : null,

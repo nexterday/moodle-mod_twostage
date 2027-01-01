@@ -275,6 +275,36 @@ final class team_service {
     }
 
     /**
+     * Corrects after the round whether somebody took part. The team may have worked on one laptop without ticking names.
+     *
+     * @param activity $activity Activity.
+     * @param int $userid Person.
+     * @param string $part yes, no or excused.
+     * @param string $reason Reason for staff.
+     */
+    public static function correct_part(activity $activity, int $userid, string $part, string $reason): void {
+        self::require_person($activity, $userid);
+        if (!in_array($part, ['yes', 'no', 'excused'], true)) {
+            throw new refusal('action');
+        }
+        locks::round($activity->id(), function () use ($activity, $userid, $part, $reason) {
+            global $DB;
+            $member = self::row($activity, $userid);
+            if ($part === 'yes' && !$member->teamid) {
+                throw new refusal('noteam');
+            }
+            $DB->update_record('twostage_member', (object)[
+                'id' => $member->id,
+                'tookpart' => (int)($part === 'yes' || ($part === 'excused' && $member->tookpart)),
+                'excused' => (int)($part === 'excused'),
+                'excusereason' => \core_text::substr(self::text($reason), 0, 255),
+            ]);
+            journal::add($activity->id(), (int)$member->teamid, 'person_' . ($part === 'excused' ? 'excused' : 'tookpart'));
+        });
+        result_service::calculate($activity, [$userid]);
+    }
+
+    /**
      * Somebody has opened the waiting room or the page of the team.
      *
      * @param activity $activity Activity.

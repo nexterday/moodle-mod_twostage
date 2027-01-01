@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Hands in the answers of teams whose time is over.
+ * Hands in for teams whose time is over, and shows results at their planned date.
  *
  * @package    mod_twostage
  * @copyright  2027 Nexterday {@link https://github.com/nexterday}
@@ -27,6 +27,7 @@ namespace mod_twostage\task;
 
 use mod_twostage\local\activity;
 use mod_twostage\local\answer_service;
+use mod_twostage\local\result_service;
 use mod_twostage\local\round_service;
 use mod_twostage\local\team_state;
 
@@ -62,6 +63,20 @@ final class tidy extends \core\task\scheduled_task {
             } catch (\Throwable $e) {
                 // One broken team must not keep the others waiting.
                 mtrace("Team {$team->id}: " . $e->getMessage());
+            }
+        }
+        $now = \core\di::get(\core\clock::class)->time();
+        $ids = $DB->get_fieldset_select(
+            'twostage',
+            'id',
+            'state = ? AND releasetime > 0 AND releasetime <= ?',
+            [activity::ENDED, $now]
+        );
+        foreach ($ids as $id) {
+            try {
+                result_service::settle(activity::from_id((int)$id));
+            } catch (\Throwable $e) {
+                mtrace("Two-stage exam $id: " . $e->getMessage());
             }
         }
     }
