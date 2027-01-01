@@ -131,6 +131,7 @@ export class Live {
             return;
         }
         const number = ++this.number;
+        const began = Date.now();
         try {
             const piece = await call(this.service, {...this.args, version: this.version});
             this.failures = 0;
@@ -148,7 +149,9 @@ export class Live {
         }
         // All pages together must not overrun a server that is just coming back.
         const spread = 0.85 + Math.random() * 0.3;
-        this.plan(Math.min(60000, this.interval * (1 + this.failures)) * spread);
+        // The same holds for one that is slow: then less often.
+        const interval = Math.max(this.interval * (1 + this.failures), 4 * (Date.now() - began));
+        this.plan(Math.min(60000, interval) * spread);
     }
 
     /**

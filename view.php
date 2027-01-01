@@ -64,6 +64,15 @@ $PAGE->set_heading(format_string($activity->course->fullname, true, ['context' =
 ])->trigger();
 (new completion_info($activity->course))->set_module_viewed($activity->cm);
 
+$room = null;
+if ($participant && !access::may($activity, 'conduct')) {
+    // Somebody who comes late does not wait for the next question to the server.
+    $room = new waiting_room($activity, (int)$USER->id);
+    if ($room->is_running()) {
+        redirect($room->next_page());
+    }
+}
+
 echo $OUTPUT->header();
 if (access::may($activity, 'conduct')) {
     echo html_writer::start_div('twostage');
@@ -74,8 +83,7 @@ if (access::may($activity, 'conduct')) {
     result_service::settle($activity);
     $results = new own_results($activity, (int)$USER->id);
     echo $OUTPUT->render_from_template('mod_twostage/own_results', $results->export_for_template($OUTPUT));
-} else if ($participant) {
-    $room = new waiting_room($activity, (int)$USER->id);
+} else if ($room) {
     $content = $room->export_for_template($OUTPUT);
     echo $OUTPUT->render_from_template('mod_twostage/waiting', [
         'cmid' => $id,

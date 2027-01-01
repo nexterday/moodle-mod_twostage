@@ -323,4 +323,43 @@ final class result_service_test extends round_testcase {
         groups_add_member($group, $this->students[1]);
         $this->assertCount(1, (new result_list(activity::from_id($activity->id()), 0))->table()[1]);
     }
+
+    /**
+     * The quiz is deleted while the teams work. They can finish, and nobody gets a zero for a part that is gone.
+     */
+    public function test_quiz_deleted_during_the_round(): void {
+        global $DB;
+        [$activity, $team] = $this->running(['scoring' => activity::SCORING_COMBINED]);
+        $DB->delete_records('twostage_result', ['twostageid' => $activity->id()]);
+        $this->delete_module((int)$this->quiz->cmid);
+        $activity = activity::from_id($activity->id());
+        $member = (int)$this->students[0]->id;
+        $this->assertSame((int)$team->id, (int)access::require_team_member($activity, (int)$team->id, $member)->id);
+        round_service::end($activity, [$this->row($team)]);
+        $stored = $this->stored($activity, 0);
+        $this->assertNull($stored->result);
+        $this->assertSame('individual', $stored->waiting);
+    }
+
+    /**
+     * Somebody leaves the course while the team works. The others go on and get their results.
+     */
+    public function test_person_leaves_the_course(): void {
+        global $DB;
+        [$activity, $team] = $this->running(['scoring' => activity::SCORING_TEAM]);
+        $gone = (int)$this->students[0]->id;
+        $instance = $DB->get_record('enrol', ['courseid' => $this->course->id, 'enrol' => 'manual'], '*', MUST_EXIST);
+        enrol_get_plugin('manual')->unenrol_user($instance, $gone);
+        $refused = false;
+        try {
+            access::require_team_member($activity, (int)$team->id, $gone);
+        } catch (refusal $e) {
+            $refused = true;
+        }
+        $this->assertTrue($refused);
+        $other = (int)$this->students[1]->id;
+        $this->assertSame((int)$team->id, (int)access::require_team_member($activity, (int)$team->id, $other)->id);
+        round_service::end($activity, [$this->row($team)]);
+        $this->assertNotNull($this->stored($activity, 1)->result);
+    }
 }

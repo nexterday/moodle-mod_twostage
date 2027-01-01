@@ -45,7 +45,7 @@ class TeamPage {
         this.me = Number(root.dataset.userid);
         this.writes = root.dataset.writes === '1';
         this.texts = JSON.parse(root.dataset.texts);
-        this.key = `twostage-${root.dataset.teamid}`;
+        this.key = `twostage-${root.dataset.teamid}-${root.dataset.userid}`;
         this.form = this.region('form');
         this.alert = new Alert(this.region('alert'));
         this.answers = new Map();
@@ -113,6 +113,8 @@ class TeamPage {
         this.tick();
         setInterval(() => this.tick(), 1000);
         this.ask();
+        // Something typed before this moment would have been taken for the saved answer.
+        this.form.inert = false;
         if (this.writes) {
             // Editors and drawings change their fields without an event that could be heard.
             setInterval(() => this.look(), 2000);
@@ -170,7 +172,14 @@ class TeamPage {
                 event.preventDefault();
             }
         });
-        window.addEventListener('pagehide', () => sessionStorage.setItem(`${this.key}-window`, this.window));
+        window.addEventListener('pagehide', () => {
+            sessionStorage.setItem(`${this.key}-window`, this.window);
+            if (!this.leaving) {
+                // For example after the session has ended: what is not saved is offered again when the page is back.
+                this.look();
+                this.keep(this.saver.open());
+            }
+        });
         window.addEventListener('pageshow', (event) => event.persisted && this.reload());
     }
 
@@ -274,13 +283,22 @@ class TeamPage {
      * @param {object[]} jobs
      */
     lose(jobs) {
+        this.keep(jobs);
+        this.reload();
+    }
+
+    /**
+     * Keeps answers in this tab, until the person has chosen what happens with them.
+     *
+     * @param {object[]} jobs
+     */
+    keep(jobs) {
         const kept = jobs.map(({slot, fields}) => ({
             slot, fields, text: describe(this.questions.get(slot).element, fields),
         }));
         if (kept.length) {
             sessionStorage.setItem(`${this.key}-kept`, JSON.stringify(kept));
         }
-        this.reload();
     }
 
     /**
@@ -357,7 +375,7 @@ class TeamPage {
                 this.alert.clear();
             }
             this.take(news);
-            delay = Date.now() - this.changedat < 30000 ? 3000 : 10000;
+            delay = Date.now() - this.changedat < 20000 ? 4000 : 10000;
             delay = Math.max(delay, 4 * (Date.now() - began));
             this.failures = 0;
         } catch (error) {
@@ -403,6 +421,9 @@ class TeamPage {
         if (!first) {
             this.takeKeyboard(news, before);
         }
+        if (this.leaving) {
+            return;
+        }
         if (before && before.state !== news.state) {
             this.say(news.state === 'paused' ? this.region('paused').textContent : '');
             this.saver.hurry();
@@ -439,6 +460,10 @@ class TeamPage {
             show(question.element, fields);
         } else if (own !== undefined && own !== counter(fields)) {
             question.feedback = true;
+            // The whole team should see at once whether a try was right. Only somebody who is writing a reason is left alone.
+            if (this.slot === answer.slot && this.region('reason').hidden && !this.root.querySelector('dialog[open]')) {
+                this.reload();
+            }
         }
     }
 
@@ -1045,6 +1070,14 @@ class TeamPage {
         if (!next || this.dialog('versions').open) {
             return;
         }
+        const question = this.questions.get(next.slot);
+        const same = question && (next.text === this.answers.get(next.slot)?.summary
+            || fingerprint(collect(this.form, question.prefix)) === fingerprint(next.fields));
+        if (!question || same) {
+            // It had reached the server after all, only the reply was lost.
+            this.dokeepsaved();
+            return;
+        }
         this.go(next.slot, false);
         const answer = this.answers.get(next.slot);
         this.region('versionsaved').textContent = answer?.summary || this.text('noanswer');
@@ -1090,6 +1123,7 @@ class TeamPage {
     reload() {
         if (!this.leaving) {
             this.leaving = true;
+            this.root.inert = true;
             window.location.reload();
         }
     }

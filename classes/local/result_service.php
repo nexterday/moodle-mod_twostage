@@ -61,10 +61,10 @@ final class result_service {
         foreach ($userids as $userid) {
             $before = $old[$userid] ?? null;
             if (!$quiz) {
-                // The quiz was deleted. What was calculated before stays.
+                // The quiz was deleted. What was calculated before stays, and what was not is open, not zero.
                 $alone[$userid] = (object)[
                     'percent' => $before?->individual === null ? null : (float)$before->individual,
-                    'waiting' => false,
+                    'waiting' => !$before || $before->waiting === 'individual',
                 ];
             }
             $member = $members[$userid] ?? null;

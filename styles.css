@@ -1100,12 +1100,28 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
     margin: 0;
 }
 
-.twostage-qbody .que .formulation {
+.twostage .twostage-qbody .que .formulation {
     background: transparent;
     border: 0;
     color: var(--ts-ink);
     margin: 0;
     padding: 0;
+}
+
+/* Moodle marks these with a light yellow that stays light in dark mode, where the text on it cannot be read. */
+.twostage .twostage-qbody .que .specificfeedback {
+    background: var(--ts-look-soft);
+    border-radius: 0.5rem;
+    color: var(--ts-ink);
+    padding: 0.25rem 0.75rem;
+}
+
+.twostage .twostage-qbody .que .outcome {
+    background: var(--ts-look-soft);
+    border-color: var(--ts-line);
+    border-radius: 0.75rem;
+    color: var(--ts-ink);
+    margin-top: 1rem;
 }
 
 .twostage-qbody .que .qtext {
@@ -1749,6 +1765,14 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
     flex-wrap: wrap;
     font-size: 1.35rem;
     gap: 0.3rem 0.7rem;
+}
+
+.twostage-choicenote a,
+.twostage-check a:not(.twostage-btn),
+.twostage-lead a:not(.twostage-btn),
+.twostage-note a:not(.twostage-btn),
+.twostage-soft a:not(.twostage-btn) {
+    text-decoration: underline;
 }
 
 @media (max-width: 575.98px) {

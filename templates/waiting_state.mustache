@@ -29,6 +29,7 @@
     * title, text - What that means.
     * steps - Alone, team, results: name, number, done, current.
     * quizurl - Address of the individual part or null.
+    * teamurl - Address of the running team or null.
     * team - Own team: name, place, members (name, initials, me), or null.
     * writing - How many are still writing, or null.
     * pulse - Whether something will happen by itself.
@@ -40,6 +41,7 @@
         "text": "Please sit down with your team.",
         "steps": [{"name": "Alone", "done": true, "current": false, "number": 1}, {"name": "Team", "done": false, "current": true, "number": 2}],
         "quizurl": null,
+        "teamurl": null,
         "team": {"name": "Team 7", "place": "Row 4", "members": [{"id": 3, "name": "Mara Lind", "initials": "ML", "me": true}]},
         "writing": "3 people are still writing.",
         "pulse": true
@@ -68,4 +70,5 @@
     {{/team}}
     {{#writing}}<p class="twostage-status">{{#pulse}}<span class="twostage-pulse" aria-hidden="true"></span>{{/pulse}}{{.}}</p>{{/writing}}
     {{#quizurl}}<a class="twostage-btn twostage-main" href="{{.}}">{{#str}} opentheindividualpart, mod_twostage {{/str}}</a>{{/quizurl}}
+    {{#teamurl}}<a class="twostage-btn twostage-main" href="{{.}}">{{#str}} totheteam, mod_twostage {{/str}}</a>{{/teamurl}}
 </section>
