@@ -76,7 +76,10 @@ abstract class round_testcase extends \advanced_testcase {
         $this->teacher = $generator->create_and_enrol($this->course, 'editingteacher');
         $this->students = [];
         for ($i = 0; $i < $students; $i++) {
-            $this->students[] = $generator->create_and_enrol($this->course, 'student');
+            // Names made up by the generator can be the same for two people, and then a test finds the wrong one.
+            $number = sprintf('%03d', count($this->students));
+            $names = ['firstname' => "Student$number", 'lastname' => "Family$number"];
+            $this->students[] = $generator->create_and_enrol($this->course, 'student', $names);
         }
         $closed = [];
         foreach (['during', 'immediately', 'open'] as $phase) {

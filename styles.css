@@ -1461,7 +1461,7 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
 
 .twostage-table tbody th {
     font-weight: 600;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .twostage-table tbody th .twostage-avatar {
@@ -1845,8 +1845,8 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
     }
 }
 
-/* A table with seven columns does not fit on a phone. Each person becomes a small card. */
-@media (max-width: 767.98px) {
+/* A table with seven columns does not fit on a phone or an upright tablet. Each person becomes a small card. */
+@media (max-width: 991.98px) {
     .twostage-table thead {
         display: none;
     }

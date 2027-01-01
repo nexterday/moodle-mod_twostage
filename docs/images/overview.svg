@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -6 920 266" role="img" aria-labelledby="t">
+<title id="t">In a usual exam four students answer alone and go home. In a two-stage exam they first answer alone, and then once more as a team of four with one shared answer sheet.</title>
+<rect x="-10" y="-6" width="920" height="266" rx="8" fill="#ffffff"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="436" height="232" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="119" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">usual exam</text>
+<circle cx="64" cy="74" r="13" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M43.2 114.30000000000001v-4a20.8 19.5 0 0 1 41.6 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="41" y="126" width="46" height="54" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="64.0" y="160.0" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<circle cx="168" cy="74" r="13" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M147.2 114.30000000000001v-4a20.8 19.5 0 0 1 41.6 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="145" y="126" width="46" height="54" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="168.0" y="160.0" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="272" cy="74" r="13" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M251.2 114.30000000000001v-4a20.8 19.5 0 0 1 41.6 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="249" y="126" width="46" height="54" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="272.0" y="160.0" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<circle cx="376" cy="74" r="13" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M355.2 114.30000000000001v-4a20.8 19.5 0 0 1 41.6 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="353" y="126" width="46" height="54" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="376.0" y="160.0" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">C</text>
+<text x="24" y="224" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Everybody answers, then goes home.</text>
+<rect x="462" y="16" width="436" height="232" fill="none" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="476" y="4" width="160" height="24" fill="#ffffff"/>
+<text x="484" y="22" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">two-stage exam</text>
+<circle cx="508" cy="82" r="10" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M492.0 113.0v-4a16.0 15.0 0 0 1 32.0 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="494" y="124" width="28" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="508.0" y="148.0" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<circle cx="554" cy="82" r="10" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M538.0 113.0v-4a16.0 15.0 0 0 1 32.0 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="540" y="124" width="28" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="554.0" y="148.0" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">A</text>
+<circle cx="600" cy="82" r="10" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M584.0 113.0v-4a16.0 15.0 0 0 1 32.0 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="586" y="124" width="28" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="600.0" y="148.0" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">B</text>
+<circle cx="646" cy="82" r="10" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M630.0 113.0v-4a16.0 15.0 0 0 1 32.0 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="632" y="124" width="28" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="646.0" y="148.0" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">C</text>
+<text x="577" y="178" font-size="15" font-weight="400" fill="#59636e" text-anchor="middle" xml:space="preserve">alone</text>
+<path d="M684 116H716" fill="none" stroke="#0f766e" stroke-width="3"/>
+<path d="M726 116l-13-8v16z" fill="#0f766e"/>
+<circle cx="760" cy="66" r="10" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M744.0 97.0v-4a16.0 15.0 0 0 1 32.0 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<circle cx="860" cy="66" r="10" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M844.0 97.0v-4a16.0 15.0 0 0 1 32.0 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<circle cx="760" cy="126" r="10" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M744.0 157.0v-4a16.0 15.0 0 0 1 32.0 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<circle cx="860" cy="126" r="10" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<path d="M844.0 157.0v-4a16.0 15.0 0 0 1 32.0 0v4" fill="none" stroke="#1f2328" stroke-width="2.4"/>
+<rect x="789" y="86" width="42" height="54" rx="4" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<text x="810.0" y="120.0" font-size="19" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">B</text>
+<text x="810" y="178" font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">together</text>
+<text x="484" y="224" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">First alone, then again as a team.</text>
+</g>
+</svg>

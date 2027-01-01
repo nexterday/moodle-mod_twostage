@@ -48,7 +48,7 @@ Feature: Keep the pages of a two-stage exam apart
       | reflection | 2 |
 
   Scenario: A student opens the pages for staff
-    When I log in as "student1"
+    When I am on the "PHYS1" course page logged in as "student1"
     Then these pages of the two-stage exam "Midterm in teams" are refused:
       | Exam day  |
       | Projector |
