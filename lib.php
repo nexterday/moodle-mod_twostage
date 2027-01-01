@@ -26,6 +26,7 @@
 use mod_twostage\local\access;
 use mod_twostage\local\activity;
 use mod_twostage\local\display;
+use mod_twostage\local\life;
 use mod_twostage\local\preset;
 use mod_twostage\local\question_choice;
 use mod_twostage\local\result_service;
@@ -45,7 +46,8 @@ require_once($CFG->libdir . '/gradelib.php');
 function twostage_supports($feature) {
     return match ($feature) {
         FEATURE_MOD_INTRO, FEATURE_SHOW_DESCRIPTION, FEATURE_GROUPS, FEATURE_GROUPINGS,
-        FEATURE_COMPLETION_TRACKS_VIEWS, FEATURE_GRADE_HAS_GRADE => true,
+        FEATURE_COMPLETION_TRACKS_VIEWS, FEATURE_COMPLETION_HAS_RULES, FEATURE_GRADE_HAS_GRADE,
+        FEATURE_BACKUP_MOODLE2 => true,
         FEATURE_MOD_PURPOSE => MOD_PURPOSE_ASSESSMENT,
         default => null,
     };
@@ -122,12 +124,98 @@ function twostage_delete_instance($id): bool {
     grade_update('mod/twostage', $DB->get_field('twostage', 'course', ['id' => $id]), 'mod', 'twostage', $id, 0, null, [
         'deleted' => 1,
     ]);
-    sheet::delete_all((int)$id);
-    foreach (['team', 'member', 'question', 'result', 'note', 'log'] as $table) {
-        $DB->delete_records('twostage_' . $table, ['twostageid' => $id]);
-    }
+    life::clear((int)$id);
+    $DB->delete_records('twostage_question', ['twostageid' => $id]);
     $DB->delete_records('twostage', ['id' => $id]);
     return true;
+}
+
+/**
+ * What the course page needs to know about an activity.
+ *
+ * @param stdClass $cm Row of course_modules.
+ * @return cached_cm_info|false
+ */
+function twostage_get_coursemodule_info(stdClass $cm) {
+    global $DB;
+    $fields = 'id, name, intro, introformat, completiontookpart';
+    $twostage = $DB->get_record('twostage', ['id' => $cm->instance], $fields);
+    if (!$twostage) {
+        return false;
+    }
+    $info = new cached_cm_info();
+    $info->name = $twostage->name;
+    if ($cm->showdescription) {
+        $info->content = format_module_intro('twostage', $twostage, $cm->id, false);
+    }
+    if ((int)$cm->completion === COMPLETION_TRACKING_AUTOMATIC) {
+        $info->customdata['customcompletionrules']['completiontookpart'] = (int)$twostage->completiontookpart;
+    }
+    return $info;
+}
+
+/**
+ * Adds a choice to the form for resetting a course.
+ *
+ * @param MoodleQuickForm $mform Form.
+ */
+function twostage_reset_course_form_definition($mform): void {
+    $mform->addElement('header', 'twostageheader', get_string('modulenameplural', 'mod_twostage'));
+    $mform->addElement('advcheckbox', 'reset_twostage', get_string('reset_rounds', 'mod_twostage'));
+}
+
+/**
+ * Defaults for that form.
+ *
+ * @param stdClass $course Course.
+ * @return int[]
+ */
+function twostage_reset_course_form_defaults($course): array {
+    return ['reset_twostage' => 1];
+}
+
+/**
+ * Empties the columns of all two-stage exams of a course in the gradebook.
+ *
+ * @param int $courseid Course.
+ * @param string $type Not used.
+ */
+function twostage_reset_gradebook($courseid, $type = ''): void {
+    global $DB;
+    foreach ($DB->get_records('twostage', ['course' => $courseid]) as $twostage) {
+        twostage_grade_item_update($twostage, 'reset');
+    }
+}
+
+/**
+ * Makes the two-stage exams of a course ready for new students.
+ *
+ * @param stdClass $data Data of the form for the reset.
+ * @return array[] What was done.
+ */
+function twostage_reset_userdata($data): array {
+    global $DB;
+    $name = get_string('modulenameplural', 'mod_twostage');
+    $status = [];
+    if (!empty($data->reset_twostage)) {
+        array_map(
+            fn($id) => life::clear((int)$id),
+            $DB->get_fieldset_select('twostage', 'id', 'course = ?', [$data->courseid])
+        );
+        if (empty($data->reset_gradebook_grades)) {
+            twostage_reset_gradebook($data->courseid);
+        }
+        $status[] = ['component' => $name, 'item' => get_string('reset_rounds', 'mod_twostage'), 'error' => false];
+    }
+    if (!empty($data->timeshift)) {
+        // 0 and 1 are no dates but ways to release.
+        $DB->execute(
+            'UPDATE {twostage} SET releasetime = releasetime + ? WHERE course = ? AND releasetime > 1',
+            [$data->timeshift, $data->courseid]
+        );
+        $status[] = ['component' => $name, 'item' => get_string('date'), 'error' => false];
+    }
+    return $status;
 }
 
 /**
