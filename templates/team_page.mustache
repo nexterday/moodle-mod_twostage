@@ -78,7 +78,7 @@
     <nav class="twostage-dots" aria-label="{{#str}} questions, mod_twostage {{/str}}" data-region="dots">
         {{#questions}}<button type="button" class="twostage-dot" data-go="{{slot}}">{{number}}</button>{{/questions}}
     </nav>
-    <form id="twostage-form" class="twostage-form" autocomplete="off" data-region="form">
+    <form id="twostage-form" class="twostage-form" autocomplete="off" data-region="form" inert>
         {{#questions}}
             <section class="twostage-card twostage-question" data-slot="{{slot}}" data-prefix="{{prefix}}" data-number="{{number}}"
                 {{#info}}data-info="1"{{/info}} {{#mirrored}}data-mirrored="1"{{/mirrored}} aria-labelledby="twostage-q{{slot}}">

@@ -28,3 +28,6 @@ numbers follow [Semantic Versioning](https://semver.org/).
 - Backup, restore and duplication with teams, answer sheets and results. A team that was still working is handed in with
   what it had. Private notes are left out.
 - Course reset, completion by taking part, and export and deletion of personal data.
+- Made for bad networks: what is typed stays on the page while the server is away, and is offered again after an ended
+  session. Pages ask less often when the server is slow.
+- Everybody in a team sees at once whether a try was right, in the two forms of the round that tell it.

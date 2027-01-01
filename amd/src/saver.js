@@ -88,14 +88,21 @@ export class Saver {
      */
     stop() {
         this.stopped = true;
-        const left = [...this.queue.values()];
-        if (this.current && !this.queue.has(this.current.slot)) {
-            left.unshift(this.current);
-        }
+        const left = this.open();
         this.queue.clear();
         this.current = null;
         this.waiters.splice(0).forEach((resolve) => resolve(false));
         return left;
+    }
+
+    /**
+     * What is not stored yet. Saving goes on.
+     *
+     * @returns {object[]}
+     */
+    open() {
+        const jobs = [...this.queue.values()];
+        return this.current && !this.queue.has(this.current.slot) ? [this.current, ...jobs] : jobs;
     }
 
     /**

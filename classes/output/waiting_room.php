@@ -121,6 +121,15 @@ final class waiting_room implements renderable, templatable {
         return $page ? (new \moodle_url("/mod/twostage/$page.php", ['id' => $this->activity->cm->id]))->out(false) : '';
     }
 
+    /**
+     * Whether the team of the person works at this moment.
+     *
+     * @return bool
+     */
+    public function is_running(): bool {
+        return $this->state === 'running';
+    }
+
     #[\Override]
     public function export_for_template(renderer_base $output): array {
         $quizurl = in_array($this->state, ['alone', 'writing', 'overdue'], true) && $this->quiz->cm->uservisible
@@ -133,6 +142,7 @@ final class waiting_room implements renderable, templatable {
             'text' => get_string('wait_' . $this->state . '_text', 'mod_twostage'),
             'steps' => $this->steps(),
             'quizurl' => $quizurl,
+            'teamurl' => $this->state === 'running' ? $this->next_page() : null,
             'team' => $this->team && !in_array($this->state, ['alone', 'writing', 'overdue'], true) ? $this->team() : null,
             'writing' => $waiting ? $this->writing() : null,
             'pulse' => $waiting,

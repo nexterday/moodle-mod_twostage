@@ -520,6 +520,7 @@ $string['timelimit_help'] = 'The clock starts for all teams when you press the b
 $string['timelimit_range'] = 'Choose a time from 1 minute to 8 hours.';
 $string['timeover'] = 'Time is over. Your answers are handed in.';
 $string['tookpart'] = 'Did this person take part?';
+$string['totheteam'] = 'Go to your team';
 $string['twostage:addinstance'] = 'Add a two-stage exam';
 $string['twostage:conduct'] = 'Form teams, and start, pause and end the team round';
 $string['twostage:grade'] = 'Mark open answers of teams';

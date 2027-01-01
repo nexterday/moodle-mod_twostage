@@ -33,6 +33,7 @@ use mod_twostage\local\refusal;
 use mod_twostage\local\result_service;
 use mod_twostage\local\round_service;
 use mod_twostage\local\sheet;
+use mod_twostage\local\team_service;
 use mod_twostage\tests\round_testcase;
 
 /**
@@ -219,5 +220,52 @@ final class results_test extends round_testcase {
         $data = (new question_figures($activity, 0))->export_for_template($OUTPUT);
         $second = array_column($data['questions'], null, 'number')[2];
         $this->assertSame(['', ''], array_column($second['reasons'], 'name'));
+    }
+
+    /**
+     * Names and texts that look like code stay text on every page, and are not escaped twice.
+     */
+    public function test_names_that_look_like_code(): void {
+        global $DB, $PAGE;
+        $PAGE->set_url('/');
+        [$activity, $team] = $this->running(['scoring' => activity::SCORING_TEAM, 'reflection' => note_service::SHARED]);
+        $me = (int)$this->students[0]->id;
+        $DB->update_record('user', (object)['id' => $me, 'firstname' => '<b>Ann</b>', 'lastname' => 'A & B']);
+        $DB->update_record('twostage_team', (object)['id' => $team->id, 'name' => '<i>Ohm</i> & Co', 'place' => '<u>Row</u>']);
+        $team = $this->row($team);
+        $pages = [
+            'waiting_state' => new waiting_room($activity, $me),
+            'conduct_board' => new conduct_board($activity, 0),
+            'screen_board' => new screen_board($activity, 0, true),
+            'team_page' => new team_page($activity, $team, $me),
+        ];
+        $this->look_for_code($pages);
+        team_service::seen($activity, $me, true);
+        $this->hide_quiz_marks(false);
+        round_service::end($activity, [$team]);
+        $activity->refresh();
+        result_service::release($activity, (int)$this->teacher->id);
+        note_service::save($activity, $me, 'p<0.05 & <script>alert(1)</script>', note_service::SHARED);
+        $activity->refresh();
+        $this->look_for_code([
+            'result_list' => new result_list($activity, 0),
+            'own_results' => new own_results($activity, $me),
+            'mark_page' => new mark_page($activity, 0, true),
+        ]);
+    }
+
+    /**
+     * Draws pages and looks for code from names.
+     *
+     * @param \core\output\templatable[] $pages Template => page.
+     */
+    private function look_for_code(array $pages): void {
+        global $OUTPUT;
+        foreach ($pages as $template => $page) {
+            $html = $OUTPUT->render_from_template('mod_twostage/' . $template, $page->export_for_template($OUTPUT));
+            foreach (['<b>Ann', '<i>Ohm', '<u>Row', '<script>alert', '&amp;amp;', '&amp;lt;'] as $code) {
+                $this->assertStringNotContainsString($code, $html, $template);
+            }
+        }
     }
 }
