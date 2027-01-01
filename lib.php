@@ -23,12 +23,18 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_twostage\local\activity;
 use mod_twostage\local\access;
+use mod_twostage\local\activity;
 use mod_twostage\local\display;
 use mod_twostage\local\preset;
 use mod_twostage\local\question_choice;
+use mod_twostage\local\result_service;
 use mod_twostage\local\sheet;
+
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->libdir . '/gradelib.php');
 
 /**
  * What the activity can do.
@@ -39,7 +45,7 @@ use mod_twostage\local\sheet;
 function twostage_supports($feature) {
     return match ($feature) {
         FEATURE_MOD_INTRO, FEATURE_SHOW_DESCRIPTION, FEATURE_GROUPS, FEATURE_GROUPINGS,
-        FEATURE_COMPLETION_TRACKS_VIEWS => true,
+        FEATURE_COMPLETION_TRACKS_VIEWS, FEATURE_GRADE_HAS_GRADE => true,
         FEATURE_MOD_PURPOSE => MOD_PURPOSE_ASSESSMENT,
         default => null,
     };
@@ -60,6 +66,7 @@ function twostage_add_instance(stdClass $data, $mform = null): int {
     $data->behaviour ??= preset::behaviour($data->preset);
     $data->id = $DB->insert_record('twostage', $data);
     question_choice::choose_all($data->id, (int)$data->quizid, (int)$data->course);
+    twostage_grade_item_update($data);
     return $data->id;
 }
 
@@ -91,6 +98,13 @@ function twostage_update_instance(stdClass $data, $mform = null): bool {
     } else if (isset($data->behaviour) && $data->behaviour !== $before->behaviour) {
         question_choice::renew_sheets($activity);
     }
+    $activity->refresh();
+    twostage_grade_item_update($activity->record);
+    result_service::settle($activity);
+    if (in_array($activity->record->state, [activity::ENDED, activity::RELEASED], true)) {
+        // The weight or the maximum may have changed.
+        result_service::calculate($activity);
+    }
     return true;
 }
 
@@ -105,12 +119,81 @@ function twostage_delete_instance($id): bool {
     if (!$DB->record_exists('twostage', ['id' => $id])) {
         return false;
     }
+    grade_update('mod/twostage', $DB->get_field('twostage', 'course', ['id' => $id]), 'mod', 'twostage', $id, 0, null, [
+        'deleted' => 1,
+    ]);
     sheet::delete_all((int)$id);
     foreach (['team', 'member', 'question', 'result', 'note', 'log'] as $table) {
         $DB->delete_records('twostage_' . $table, ['twostageid' => $id]);
     }
     $DB->delete_records('twostage', ['id' => $id]);
     return true;
+}
+
+/**
+ * Creates or changes the column in the gradebook.
+ *
+ * @param stdClass $twostage Row of twostage.
+ * @param stdClass[]|string|null $grades Grades, "reset", or null for the column alone.
+ * @return int One of the GRADE_UPDATE constants.
+ */
+function twostage_grade_item_update(stdClass $twostage, $grades = null): int {
+    $params = [
+        'itemname' => $twostage->name,
+        'gradetype' => (int)$twostage->scoring === activity::SCORING_NONE ? GRADE_TYPE_NONE : GRADE_TYPE_VALUE,
+        'grademax' => (float)$twostage->grade,
+        'grademin' => 0,
+    ];
+    if (isset($twostage->cmidnumber)) {
+        $params['idnumber'] = $twostage->cmidnumber;
+    }
+    if ($grades === 'reset') {
+        $params['reset'] = true;
+        $grades = null;
+    }
+    return grade_update('mod/twostage', $twostage->course, 'mod', 'twostage', $twostage->id, 0, $grades, $params);
+}
+
+/**
+ * Sends results to the gradebook. Called by Moodle when a column was unlocked or is out of date.
+ *
+ * @param stdClass $twostage Row of twostage.
+ * @param int $userid Person, 0 for everybody.
+ * @param bool $nullifnone Not needed: people without a result have no grade.
+ */
+function twostage_update_grades(stdClass $twostage, int $userid = 0, bool $nullifnone = true): void {
+    twostage_grade_item_update($twostage);
+    result_service::publish(activity::from_id((int)$twostage->id), $userid ? [$userid] : null);
+}
+
+/**
+ * Adds the pages for staff to the tabs of the activity.
+ *
+ * @param settings_navigation $settings Navigation.
+ * @param navigation_node $node Node of the activity.
+ */
+function twostage_extend_settings_navigation(settings_navigation $settings, navigation_node $node): void {
+    $cm = $settings->get_page()->cm;
+    if (!$cm) {
+        return;
+    }
+    $activity = activity::from_cmid((int)$cm->id);
+    $pages = [
+        'conduct' => ['conduct', 'conduct'],
+        'grade' => ['mark', 'markanswers'],
+        'viewreports' => ['report', 'results'],
+    ];
+    foreach ($pages as $capability => [$page, $text]) {
+        if (access::may($activity, $capability)) {
+            $node->add(
+                get_string($text, 'mod_twostage'),
+                new moodle_url("/mod/twostage/$page.php", ['id' => $cm->id]),
+                navigation_node::TYPE_SETTING,
+                null,
+                'mod_twostage_' . $page
+            );
+        }
+    }
 }
 
 /**

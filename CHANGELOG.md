@@ -14,3 +14,6 @@ numbers follow [Semantic Versioning](https://semver.org/).
 - The team round: one person types, the others follow, agree or say why they see it differently. The keyboard is passed
   on by button. Answers are saved while typing and sent again after an interruption. Staff start, pause, extend and end
   the round for all teams or for one; what is saved is handed in when the time is over.
+- Marks: open answers are marked question by question, each result names the rule it was made with, and staff correct who
+  took part or excuse somebody. Results go to the gradebook when they are shown to students, by button, at a date or when
+  all teams have handed in, and never while the mark of the quiz is still hidden. A new mark in the quiz changes them.

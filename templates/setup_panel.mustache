@@ -29,8 +29,9 @@
     * headline - One sentence: ready or not.
     * findings - Checks: level, levelname, title, text, fix.
     * preset, minutes, marks - The rules in short.
+    * ended, reporturl - Whether the round is over, and the page with the results.
     * conducturl - Page for the day of the exam.
-* questionsurl, settingsurl - Addresses, null without the right.
+    * questionsurl, settingsurl - Addresses, null without the right.
 
     Example context (json):
     {
@@ -43,8 +44,10 @@
         "preset": "Exam",
         "minutes": 30,
         "marks": "85 to 15",
+        "ended": false,
+        "reporturl": "https://example.com/report",
         "conducturl": "https://example.com/conduct",
-    "questionsurl": "https://example.com/questions",
+        "questionsurl": "https://example.com/questions",
         "settingsurl": "https://example.com/settings"
     }
 }}
@@ -52,7 +55,8 @@
     <div class="twostage-cardhead">
         <h3 id="twostage-setup-title" class="twostage-title">{{headline}}</h3>
         <div class="twostage-actions">
-            <a class="twostage-btn twostage-main" href="{{conducturl}}">{{#str}} conduct, mod_twostage {{/str}}</a>
+            {{#ended}}{{#reporturl}}<a class="twostage-btn twostage-main" href="{{.}}">{{#str}} results, mod_twostage {{/str}}</a>{{/reporturl}}{{/ended}}
+            <a class="twostage-btn{{^ended}} twostage-main{{/ended}}" href="{{conducturl}}">{{#str}} conduct, mod_twostage {{/str}}</a>
             {{#questionsurl}}<a class="twostage-btn" href="{{.}}">{{#str}} questions, mod_twostage {{/str}}</a>{{/questionsurl}}
             {{#settingsurl}}<a class="twostage-btn" href="{{.}}">{{#str}} settings {{/str}}</a>{{/settingsurl}}
         </div>

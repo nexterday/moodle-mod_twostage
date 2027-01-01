@@ -57,4 +57,62 @@ final class marking_service {
         }
         return $max > 0 ? max(0.0, $sum / $max) : 0.0;
     }
+
+    /**
+     * Saves the mark and the comment for one answer of a team from the form that was sent.
+     *
+     * @param activity $activity Activity.
+     * @param stdClass $team Row of twostage_team the current person may change.
+     * @param int $slot Place in the quiz.
+     * @return bool Whether something has changed.
+     */
+    public static function save(activity $activity, stdClass $team, int $slot): bool {
+        $changed = locks::team((int)$team->id, function () use ($team, $slot) {
+            global $DB;
+            $fresh = $DB->get_record('twostage_team', ['id' => $team->id], '*', MUST_EXIST);
+            $answer = $DB->get_record('twostage_answer', ['teamid' => $team->id, 'slot' => $slot]);
+            if (!$answer || $fresh->rehearsal || !in_array($fresh->state, team_state::DONE, true)) {
+                throw new refusal('question');
+            }
+            $usageslot = (int)$answer->usageslot;
+            $quba = sheet::load($fresh);
+            $qa = $quba->get_question_attempt($usageslot);
+            // Moodle compares with limits from the same form. Here the limits come from the question.
+            $mark = optional_param($qa->get_behaviour_field_name('mark'), '', PARAM_RAW_TRIMMED);
+            if ($qa->validate_manual_mark($mark) !== '') {
+                throw new refusal('markrange');
+            }
+            $before = $qa->get_num_steps();
+            try {
+                if (!$quba->validate_sequence_number($usageslot)) {
+                    return false;
+                }
+            } catch (\question_out_of_sequence_exception $e) {
+                throw new refusal('markedmeanwhile');
+            }
+            $data = $quba->extract_responses($usageslot);
+            // Only a mark and a comment. The answer of the team stays as it was handed in.
+            $data = array_filter($data, fn($name) => preg_match('/^-(mark|maxmark|comment)/', $name), ARRAY_FILTER_USE_KEY);
+            if (isset($data['-maxmark'])) {
+                $data['-maxmark'] = $qa->get_max_mark();
+            }
+            $quba->process_action($usageslot, $data, \core\di::get(\core\clock::class)->time());
+            if ($quba->get_question_attempt($usageslot)->get_num_steps() === $before) {
+                return false;
+            }
+            question_engine::save_questions_usage_by_activity($quba);
+            $mark = self::share($quba);
+            answer_service::touch($fresh, true, [
+                'state' => $mark === null ? team_state::HANDEDIN : team_state::MARKED,
+                'mark' => $mark,
+            ]);
+            return true;
+        });
+        if ($changed) {
+            journal::add($activity->id(), (int)$team->id, 'marked', (string)$slot);
+            \mod_twostage\event\answer_marked::fire($activity, $team);
+            result_service::calculate($activity, team_service::members($team));
+        }
+        return $changed;
+    }
 }

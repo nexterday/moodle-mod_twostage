@@ -207,7 +207,7 @@ final class round_service {
      * @param activity $activity Activity, gets the new state.
      */
     public static function sync(activity $activity): void {
-        locks::round($activity->id(), function () use ($activity) {
+        $ended = locks::round($activity->id(), function () use ($activity) {
             global $DB;
             $states = $DB->get_records_sql_menu(
                 'SELECT state, COUNT(1) FROM {twostage_team} WHERE twostageid = ? AND rehearsal = 0 GROUP BY state',
@@ -225,8 +225,15 @@ final class round_service {
             if ($state !== $activity->record->state) {
                 $activity->record->state = $state;
                 $DB->update_record('twostage', (object)['id' => $activity->id(), 'state' => $state]);
+                return $state === activity::ENDED;
             }
+            return false;
         });
+        if ($ended) {
+            // Everybody is done. Results can be worked out, and shown if that was planned.
+            result_service::calculate($activity);
+            result_service::settle($activity);
+        }
     }
 
     /**

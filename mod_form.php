@@ -195,6 +195,10 @@ class mod_twostage_mod_form extends moodleform_mod {
         $mform->setType('grade', PARAM_INT);
         $mform->setDefault('grade', 100);
         $mform->hideIf('grade', 'scoring', 'eq', activity::SCORING_NONE);
+        $mform->addElement('float', 'gradepass', get_string('gradepass', 'grades'), ['size' => 4]);
+        $mform->addHelpButton('gradepass', 'gradepass', 'grades');
+        $mform->setDefault('gradepass', 0);
+        $mform->hideIf('gradepass', 'scoring', 'eq', activity::SCORING_NONE);
     }
 
     /**
