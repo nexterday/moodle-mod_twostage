@@ -1,0 +1,83 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/questions
+
+    Choice of the questions for the team round.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * url, back - Addresses.
+    * sesskey - Session key.
+    * open - Whether the choice can still be changed.
+    * given - Minutes of the team round.
+    * items - Questions: slot, number, name, type, points, minutes, obstacle, checked, disabled.
+
+    Example context (json):
+    {
+        "url": "https://example.com/questions",
+        "back": "https://example.com/view",
+        "sesskey": "abc",
+        "open": true,
+        "given": 30,
+        "items": [
+            {"slot": 1, "number": "1", "name": "Cardiac output", "type": "Multiple choice", "points": "1", "minutes": 2,
+                "obstacle": "", "checked": true, "disabled": false},
+            {"slot": 2, "number": "2", "name": "Record", "type": "Essay", "points": "1", "minutes": 5,
+                "obstacle": "Files cannot be handed in by a team.", "checked": false, "disabled": true}
+        ]
+    }
+}}
+<div class="twostage" data-region="twostage-questions" data-given="{{given}}">
+    <form method="post" action="{{url}}" class="twostage-card">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <h3 class="twostage-title">{{#str}} questions, mod_twostage {{/str}}</h3>
+        <p class="twostage-soft">{{#str}} questions_intro, mod_twostage {{/str}}</p>
+        {{^open}}<p class="twostage-note" role="status">{{#str}} refuse_started, mod_twostage {{/str}}</p>{{/open}}
+        {{#open}}
+            <div class="twostage-actions" data-region="picks" hidden>
+                <button type="button" class="twostage-btn twostage-small" data-pick="all">{{#str}} pick_all, mod_twostage {{/str}}</button>
+                <button type="button" class="twostage-btn twostage-small" data-pick="half">{{#str}} pick_half, mod_twostage {{/str}}</button>
+                <button type="button" class="twostage-btn twostage-small" data-pick="none">{{#str}} pick_none, mod_twostage {{/str}}</button>
+            </div>
+        {{/open}}
+        <ul class="twostage-picklist">
+            {{#items}}
+                <li>
+                    <label class="twostage-pick{{#disabled}} twostage-off{{/disabled}}">
+                        <input type="checkbox" name="slots[]" value="{{slot}}" data-minutes="{{minutes}}"{{#checked}} checked{{/checked}}{{#disabled}} disabled{{/disabled}}>
+                        <span class="twostage-number">{{number}}</span>
+                        <span class="twostage-picktext">
+                            <span class="twostage-pickname">{{name}}</span>
+                            <span class="twostage-soft">{{type}}{{#points}} · {{#str}} points, mod_twostage, {{points}} {{/str}}{{/points}}</span>
+                            {{#obstacle}}<span class="twostage-why">{{obstacle}}</span>{{/obstacle}}
+                        </span>
+                    </label>
+                </li>
+            {{/items}}
+        </ul>
+        <p class="twostage-estimate" data-region="estimate" role="status"></p>
+        <div class="twostage-actions">
+            {{#open}}<button type="submit" class="twostage-btn twostage-main">{{#str}} savechanges {{/str}}</button>{{/open}}
+            <a class="twostage-btn" href="{{back}}">{{#str}} back {{/str}}</a>
+        </div>
+    </form>
+</div>

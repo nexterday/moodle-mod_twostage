@@ -26,6 +26,8 @@
 use mod_twostage\local\activity;
 use mod_twostage\local\access;
 use mod_twostage\local\display;
+use mod_twostage\local\preset;
+use mod_twostage\local\question_choice;
 use mod_twostage\local\sheet;
 
 /**
@@ -55,7 +57,9 @@ function twostage_add_instance(stdClass $data, $mform = null): int {
     $data->timecreated = \core\di::get(\core\clock::class)->time();
     $data->timemodified = $data->timecreated;
     $data->state = activity::SETUP;
+    $data->behaviour ??= preset::behaviour($data->preset);
     $data->id = $DB->insert_record('twostage', $data);
+    question_choice::choose_all($data->id, (int)$data->quizid, (int)$data->course);
     return $data->id;
 }
 
@@ -71,8 +75,23 @@ function twostage_update_instance(stdClass $data, $mform = null): bool {
     $data->id = $data->instance;
     $data->timemodified = \core\di::get(\core\clock::class)->time();
     // The state belongs to the round and never to the form.
-    unset($data->state, $data->timereleased, $data->releasedby);
-    return $DB->update_record('twostage', $data);
+    unset($data->state, $data->timereleased, $data->releasedby, $data->behaviour);
+    $before = $DB->get_record('twostage', ['id' => $data->id], '*', MUST_EXIST);
+    $activity = activity::from_id((int)$data->id);
+    if (!question_choice::is_open($activity)) {
+        // Teams have started. Whoever sends these fields anyway changes nothing.
+        unset($data->quizid, $data->preset);
+    } else if (isset($data->preset)) {
+        $data->behaviour = preset::behaviour($data->preset);
+    }
+    $DB->update_record('twostage', $data);
+    if (isset($data->quizid) && (int)$data->quizid !== (int)$before->quizid) {
+        question_choice::choose_all((int)$data->id, (int)$data->quizid, (int)$before->course);
+        question_choice::renew_sheets($activity);
+    } else if (isset($data->behaviour) && $data->behaviour !== $before->behaviour) {
+        question_choice::renew_sheets($activity);
+    }
+    return true;
 }
 
 /**

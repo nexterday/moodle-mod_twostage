@@ -95,6 +95,14 @@ final class lib_test extends round_testcase {
                 array_map(fn($key) => 'refuse_' . $key, $refusals[1]),
                 array_map(fn($key) => $key . '_help', $help[1])
             );
+            // Texts of Moodle itself can disappear with a new version.
+            $pattern = "/get_string\(\s*'([a-z0-9_:]+)'(?:,\s*'((?!mod_twostage')[a-z_]+)')?\s*\)/";
+            preg_match_all($pattern, $code, $core, PREG_SET_ORDER);
+            foreach ($core as $match) {
+                if (!$strings->string_exists($match[1], $match[2] ?? 'moodle')) {
+                    $missing[] = "$path: {$match[1]}, " . ($match[2] ?? 'moodle');
+                }
+            }
             foreach ($keys as $key) {
                 if (!$strings->string_exists($key, 'mod_twostage')) {
                     $missing[] = "$path: $key";
