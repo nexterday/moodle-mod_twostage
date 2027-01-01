@@ -1,0 +1,41 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/conduct_person
+
+    One person on the page for the day of the exam.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * id, name, initials - Person.
+    * teamid - Team, 0 for none.
+    * status, statusname - Where the person stands.
+    * here, admitted, canadmit - For the buttons.
+
+    Example context (json):
+    {"id": 3, "name": "Mara Lind", "initials": "ML", "teamid": 7, "status": "here", "statusname": "Ready", "here": true, "admitted": false, "canadmit": false}
+}}
+<button type="button" class="twostage-person twostage-is-{{status}}" draggable="true" data-open="person" data-key="p{{id}}"
+    data-userid="{{id}}" data-teamid="{{teamid}}" data-name="{{name}}" data-status="{{statusname}}"
+    {{#here}}data-here="1"{{/here}} {{#admitted}}data-admitted="1"{{/admitted}} {{#canadmit}}data-canadmit="1"{{/canadmit}}>
+    <span class="twostage-avatar" aria-hidden="true">{{initials}}</span>
+    <span class="twostage-persontext"><span class="twostage-personname">{{name}}</span><span class="twostage-personstatus">{{statusname}}</span></span>
+</button>

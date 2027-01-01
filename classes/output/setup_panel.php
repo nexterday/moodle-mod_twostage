@@ -66,6 +66,7 @@ final class setup_panel implements renderable, templatable {
                 'alone' => (int)$this->activity->record->weight,
                 'team' => 100 - (int)$this->activity->record->weight,
             ]),
+            'conducturl' => (new \moodle_url('/mod/twostage/conduct.php', ['id' => $cmid]))->out(false),
             'questionsurl' => $edit ? (new \moodle_url('/mod/twostage/questions.php', ['id' => $cmid]))->out(false) : null,
             'settingsurl' => $edit ? (new \moodle_url('/course/modedit.php', ['update' => $cmid]))->out(false) : null,
         ];

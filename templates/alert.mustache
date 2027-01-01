@@ -1,0 +1,37 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/alert
+
+    Line for lost connections and refusals. Its texts are in the page, because they are needed without a network.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    No context variables.
+
+    Example context (json):
+    {}
+}}
+<div class="twostage-alert" data-region="alert" role="alert" hidden
+    data-offline="{{#str}} net_offline, mod_twostage {{/str}}"
+    data-server="{{#str}} net_server, mod_twostage {{/str}}"
+    data-session="{{#str}} net_session, mod_twostage {{/str}}"
+    data-reload="{{#str}} net_reload, mod_twostage {{/str}}"
+    data-back="{{#str}} net_back, mod_twostage {{/str}}"></div>

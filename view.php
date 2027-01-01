@@ -25,6 +25,8 @@
 
 use mod_twostage\local\activity;
 use mod_twostage\local\access;
+use mod_twostage\output\setup_panel;
+use mod_twostage\output\waiting_room;
 
 require(__DIR__ . '/../../config.php');
 
@@ -44,12 +46,22 @@ $PAGE->set_heading(format_string($activity->course->fullname, true, ['context' =
 (new completion_info($activity->course))->set_module_viewed($activity->cm);
 
 echo $OUTPUT->header();
-echo html_writer::start_div('twostage');
 if (access::may($activity, 'conduct')) {
-    $panel = new \mod_twostage\output\setup_panel($activity);
+    echo html_writer::start_div('twostage');
+    $panel = new setup_panel($activity);
     echo $OUTPUT->render_from_template('mod_twostage/setup_panel', $panel->export_for_template($OUTPUT));
+    echo html_writer::end_div();
+} else if (access::is_participant($activity, (int)$USER->id)) {
+    $room = new waiting_room($activity, (int)$USER->id);
+    $content = $room->export_for_template($OUTPUT);
+    echo $OUTPUT->render_from_template('mod_twostage/waiting', [
+        'cmid' => $id,
+        'version' => sha1(json_encode($content, JSON_INVALID_UTF8_SUBSTITUTE)),
+        'content' => $content,
+        'askcode' => $room->asks_for_code(),
+    ]);
+    $PAGE->requires->js_call_amd('mod_twostage/waiting', 'init');
 } else {
-    echo $OUTPUT->notification(get_string('notready', 'mod_twostage'), 'info', false);
+    echo $OUTPUT->notification(get_string('onlyparticipants', 'mod_twostage'), 'info', false);
 }
-echo html_writer::end_div();
 echo $OUTPUT->footer();

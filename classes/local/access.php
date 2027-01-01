@@ -121,6 +121,23 @@ final class access {
     }
 
     /**
+     * Whether the current staff member may see this person with regard to separate groups.
+     *
+     * @param activity $activity Activity.
+     * @param int $userid Person.
+     * @return bool
+     */
+    public static function shares_group(activity $activity, int $userid): bool {
+        $visible = self::visible_groups($activity);
+        foreach ($visible ?? [] as $groupid) {
+            if (groups_is_member($groupid, $userid)) {
+                return true;
+            }
+        }
+        return $visible === null;
+    }
+
+    /**
      * Groups to choose from when teams are made, with names for plain text.
      *
      * @param activity $activity Activity.
@@ -266,6 +283,9 @@ final class access {
         }
         if (!self::is_participant($activity, $userid)) {
             throw new refusal('notenrolled');
+        }
+        if ((int)$member->present === presence::ABSENT) {
+            throw new refusal('absent');
         }
         if (!$member->admitted) {
             $quiz = source_quiz::of($activity);

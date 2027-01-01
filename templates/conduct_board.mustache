@@ -1,0 +1,112 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/conduct_board
+
+    The part of the page for the day of the exam that changes by itself.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * summary - Individual part: all, done, percent, figures (name, value).
+    * check - What is still open before the start: text, stop, names.
+    * ready - Nothing is open.
+    * teams - Teams: id, name, place, code, state, statename, formed, people, count, empty, cansplit.
+    * hasteams, canremove - For the buttons.
+    * free, freecount - People without a team.
+    * nobody - Nobody can take part.
+
+    Example context (json):
+    {
+        "summary": {"all": 20, "done": 18, "percent": 90, "figures": [{"name": "Still writing", "value": 2}]},
+        "check": [{"code": "writing", "stop": false, "text": "2 people are still writing", "names": ["Ben Meier"]}],
+        "ready": false,
+        "teams": [{"id": 7, "name": "Team 7", "place": "Row 4", "code": "KPXT", "state": "formed", "statename": "Waiting",
+            "formed": true, "count": 1, "empty": false, "cansplit": false,
+            "people": [{"id": 3, "name": "Mara Lind", "initials": "ML", "teamid": 7, "status": "here", "statusname": "Ready"}]}],
+        "hasteams": true,
+        "canremove": true,
+        "free": [],
+        "freecount": 0,
+        "nobody": false
+    }
+}}
+{{#summary}}
+    <section class="twostage-card twostage-summary" aria-labelledby="twostage-summary-title">
+        <h3 id="twostage-summary-title" class="twostage-title twostage-big">{{#str}} finishedof, mod_twostage, {"done": {{done}}, "all": {{all}}} {{/str}}</h3>
+        <div class="twostage-progress" aria-hidden="true"><span style="width: {{percent}}%"></span></div>
+        <dl class="twostage-facts">
+            {{#figures}}<div><dt>{{name}}</dt><dd>{{value}}</dd></div>{{/figures}}
+        </dl>
+    </section>
+{{/summary}}
+<section class="twostage-card" aria-labelledby="twostage-check-title">
+    <h3 id="twostage-check-title" class="twostage-title">{{#str}} beforestart, mod_twostage {{/str}}</h3>
+    {{#ready}}<p class="twostage-allgood"><span class="twostage-sign" aria-hidden="true"></span>{{#str}} beforestart_ready, mod_twostage {{/str}}</p>{{/ready}}
+    <ul class="twostage-checks">
+        {{#check}}
+            <li class="twostage-check twostage-{{#stop}}stop{{/stop}}{{^stop}}look{{/stop}}">
+                <span class="twostage-sign" aria-hidden="true"></span>
+                <div class="twostage-checktext">
+                    <strong>{{text}}</strong>
+                    {{#names.0}}
+                        <details data-key="c{{code}}"><summary>{{#str}} shownames, mod_twostage {{/str}}</summary>
+                            <ul class="twostage-names">{{#names}}<li>{{.}}</li>{{/names}}</ul>
+                        </details>
+                    {{/names.0}}
+                </div>
+            </li>
+        {{/check}}
+    </ul>
+</section>
+<section class="twostage-teams" aria-labelledby="twostage-teams-title">
+    <div class="twostage-cardhead">
+        <h3 id="twostage-teams-title" class="twostage-title">{{#str}} teams, mod_twostage {{/str}}</h3>
+        <div class="twostage-actions">
+            <button type="button" class="twostage-btn{{^hasteams}} twostage-main{{/hasteams}}" data-open="form" data-key="form">{{#str}} formteams, mod_twostage {{/str}}</button>
+            {{#canremove}}<button type="button" class="twostage-btn" data-open="removeall" data-key="removeall">{{#str}} removeall, mod_twostage {{/str}}</button>{{/canremove}}
+        </div>
+    </div>
+    {{#nobody}}<p class="twostage-note">{{#str}} nobodyhere, mod_twostage {{/str}}</p>{{/nobody}}
+    {{#free.0}}
+        <div class="twostage-card twostage-team twostage-free" data-drop="0">
+            <h4 class="twostage-teamname">{{#str}} withoutteam, mod_twostage, {{freecount}} {{/str}}</h4>
+            <ul class="twostage-members">{{#free}}<li>{{> mod_twostage/conduct_person }}</li>{{/free}}</ul>
+        </div>
+    {{/free.0}}
+    <div class="twostage-grid">
+        {{#teams}}
+            <div class="twostage-card twostage-team twostage-team-{{state}}" data-drop="{{id}}" data-teamname="{{name}}" data-formed="{{#formed}}1{{/formed}}">
+                <div class="twostage-teamhead">
+                    <h4 class="twostage-teamname">{{name}}</h4>
+                    <button type="button" class="twostage-btn twostage-small" data-open="team" data-key="t{{id}}" data-teamid="{{id}}" data-name="{{name}}" data-place="{{place}}"
+                        {{#formed}}data-formed="1"{{/formed}} {{#cansplit}}data-cansplit="1"{{/cansplit}}>{{#str}} change, mod_twostage {{/str}}<span class="visually-hidden">: {{name}}</span></button>
+                </div>
+                <p class="twostage-teaminfo">
+                    {{^formed}}<span class="twostage-level">{{statename}}</span>{{/formed}}
+                    {{#place}}<span>{{.}}</span>{{/place}}
+                    <span>{{#str}} teamcode, mod_twostage {{/str}} <strong class="twostage-codetext">{{code}}</strong></span>
+                </p>
+                <ul class="twostage-members">{{#people}}<li>{{> mod_twostage/conduct_person }}</li>{{/people}}</ul>
+                {{#empty}}<p class="twostage-soft">{{#str}} emptyteam, mod_twostage {{/str}}</p>{{/empty}}
+            </div>
+        {{/teams}}
+    </div>
+</section>
