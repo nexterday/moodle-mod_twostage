@@ -8,8 +8,9 @@ they know on their own. Then they have to explain their answers to each other an
 **Use it** for a practice test, a quiz in class or a midterm, when everybody is in the same room and you have about 20 to 30 minutes left for a second
 round. **Do not use it** when people sit in different places, or for an exam that counts if your regulations do not allow a team mark.
 
-I built it because I find the idea fun, not because of a study or because somebody asked for it. So there is no promise here that people learn more.
-Try it, and see whether your class enjoys it.
+> [!NOTE]
+> I built it because I find the idea fun, not because of a study or because somebody asked for it. So there is no promise here that people learn more.
+> Try it, and see whether your class enjoys it.
 
 <img src="docs/images/overview.svg" width="100%" alt="Usual exam: four people answer B, A, B and C, and go home. Two-stage exam: the same four answer alone first, then sit together and agree on one shared answer, B.">
 
