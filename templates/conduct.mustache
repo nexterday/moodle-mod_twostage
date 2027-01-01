@@ -1,0 +1,144 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/conduct
+
+    The page for the day of the exam.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * cmid, groupid - Activity and the group shown.
+    * version, board - Content, see mod_twostage/conduct_board.
+    * size - Wanted size of a team.
+    * groups - Groups of the course: id, name.
+    * canmix - Whether the person may form teams by results.
+
+    Example context (json):
+    {
+        "cmid": 5,
+        "groupid": 0,
+        "version": "abc",
+        "size": 4,
+        "groups": [{"id": 3, "name": "Lab 1"}],
+        "canmix": true,
+        "board": {"summary": {"all": 20, "done": 18, "percent": 90, "figures": [{"name": "Still writing", "value": 2}]},
+            "check": [], "ready": true, "teams": [], "hasteams": false, "free": [], "freecount": 0, "nobody": false}
+    }
+}}
+<div class="twostage" data-region="twostage-conduct" data-cmid="{{cmid}}" data-groupid="{{groupid}}" data-version="{{version}}"
+    data-changed="{{#str}} changed, mod_twostage {{/str}}">
+    {{> mod_twostage/alert }}
+    <div class="visually-hidden" role="status" data-region="said"></div>
+    <div data-region="content">{{#board}}{{> mod_twostage/conduct_board }}{{/board}}</div>
+
+    <dialog class="twostage-dialog" data-dialog="form" aria-labelledby="twostage-form-title">
+        <form method="dialog" data-form="form">
+            <h3 id="twostage-form-title" class="twostage-title">{{#str}} formteams, mod_twostage {{/str}}</h3>
+            <fieldset class="twostage-choices">
+                <legend class="visually-hidden">{{#str}} formteams, mod_twostage {{/str}}</legend>
+                <label class="twostage-option">
+                    <input type="radio" name="way" value="draw" checked>
+                    <span><strong>{{#str}} form_draw, mod_twostage {{/str}}</strong><span class="twostage-soft">{{#str}} form_draw_text, mod_twostage {{/str}}</span></span>
+                </label>
+                <div class="twostage-suboptions" data-way="draw">
+                    <label>{{#str}} teamsize, mod_twostage {{/str}} <input type="number" name="size" min="2" max="12" value="{{size}}" class="twostage-field twostage-short"></label>
+                    <label><input type="checkbox" name="here"> {{#str}} form_here, mod_twostage {{/str}}</label>
+                    {{#canmix}}<label><input type="checkbox" name="mixed"> {{#str}} form_mixed, mod_twostage {{/str}}</label>{{/canmix}}
+                </div>
+                {{#groups.0}}
+                    <label class="twostage-option">
+                        <input type="radio" name="way" value="groups">
+                        <span><strong>{{#str}} form_groups, mod_twostage {{/str}}</strong><span class="twostage-soft">{{#str}} form_groups_text, mod_twostage {{/str}}</span></span>
+                    </label>
+                    <div class="twostage-suboptions twostage-grouplist" data-way="groups" hidden>
+                        {{#groups}}<label><input type="checkbox" name="groups" value="{{id}}" checked> {{name}}</label>{{/groups}}
+                    </div>
+                {{/groups.0}}
+                <label class="twostage-option">
+                    <input type="radio" name="way" value="empty">
+                    <span><strong>{{#str}} form_codes, mod_twostage {{/str}}</strong><span class="twostage-soft">{{#str}} form_codes_text, mod_twostage {{/str}}</span></span>
+                </label>
+                <div class="twostage-suboptions" data-way="empty" hidden>
+                    <label>{{#str}} form_number, mod_twostage {{/str}} <input type="number" name="number" min="1" max="200" value="5" class="twostage-field twostage-short"></label>
+                </div>
+            </fieldset>
+            <div class="twostage-actions">
+                <button type="submit" class="twostage-btn twostage-main" value="go">{{#str}} formteams, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="cancel" formnovalidate>{{#str}} cancel {{/str}}</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="twostage-dialog" data-dialog="person" aria-labelledby="twostage-person-title">
+        <form method="dialog" data-form="person">
+            <h3 id="twostage-person-title" class="twostage-title" data-fill="name">&hellip;</h3>
+            <p class="twostage-soft" data-fill="status"></p>
+            <label for="twostage-person-team">{{#str}} moveto, mod_twostage {{/str}}</label>
+            <div class="twostage-actions">
+                <select id="twostage-person-team" name="teamid" class="twostage-field" data-none="{{#str}} noteam, mod_twostage {{/str}}"></select>
+                <button type="submit" class="twostage-btn twostage-main" value="personmove">{{#str}} move, mod_twostage {{/str}}</button>
+            </div>
+            <div class="twostage-actions twostage-gap">
+                <button type="submit" class="twostage-btn" value="personhere">{{#str}} markhere, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="personabsent">{{#str}} markabsent, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="personadmit">{{#str}} admit, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="personrefuse">{{#str}} admitnot, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="cancel">{{#str}} cancel {{/str}}</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="twostage-dialog" data-dialog="team" aria-labelledby="twostage-team-title">
+        <form method="dialog" data-form="team">
+            <h3 id="twostage-team-title" class="twostage-title" data-fill="name">&hellip;</h3>
+            <div class="twostage-fields">
+                <label>{{#str}} teamname, mod_twostage {{/str}} <input name="name" class="twostage-field" maxlength="100" required></label>
+                <label>{{#str}} place, mod_twostage {{/str}} <input name="place" class="twostage-field" maxlength="100" placeholder="{{#str}} place_example, mod_twostage {{/str}}"></label>
+            </div>
+            <div class="twostage-actions">
+                <button type="submit" class="twostage-btn twostage-main" value="rename">{{#str}} savechanges {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="cancel" formnovalidate>{{#str}} cancel {{/str}}</button>
+            </div>
+            <div class="twostage-gap" data-region="formedonly">
+                <label for="twostage-team-into">{{#str}} jointeams, mod_twostage {{/str}}</label>
+                <div class="twostage-actions">
+                    <select id="twostage-team-into" name="into" class="twostage-field"></select>
+                    <button type="submit" class="twostage-btn" value="join" formnovalidate>{{#str}} jointeams_do, mod_twostage {{/str}}</button>
+                </div>
+                <div class="twostage-actions twostage-gap">
+                    <button type="submit" class="twostage-btn" value="split" formnovalidate>{{#str}} split, mod_twostage {{/str}}</button>
+                    <button type="submit" class="twostage-btn twostage-danger" value="remove" formnovalidate>{{#str}} removeteam, mod_twostage {{/str}}</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="twostage-dialog" data-dialog="removeall" aria-labelledby="twostage-removeall-title">
+        <form method="dialog" data-form="removeall">
+            <h3 id="twostage-removeall-title" class="twostage-title">{{#str}} removeall, mod_twostage {{/str}}</h3>
+            <p>{{#str}} removeall_text, mod_twostage {{/str}}</p>
+            <div class="twostage-actions">
+                <button type="submit" class="twostage-btn twostage-danger" value="removeall">{{#str}} removeall_do, mod_twostage {{/str}}</button>
+                <button type="submit" class="twostage-btn" value="cancel">{{#str}} cancel {{/str}}</button>
+            </div>
+        </form>
+    </dialog>
+</div>

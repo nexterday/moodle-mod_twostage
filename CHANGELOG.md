@@ -9,3 +9,5 @@ numbers follow [Semantic Versioning](https://semver.org/).
   the result.
 - Set up: choose a quiz with a label that says whether it fits, one of three ways to run the round, what counts, and the
   questions. The start page lists what is ready and what has to be changed, with a link to the place.
+- Teams: drawn at random, from groups of the course, or joined with a code. Changed by button or by drag until the last
+  minute. Students wait on a page that shows their team and place; staff see who is ready and what is still open.

@@ -89,6 +89,8 @@ class mod_twostage_generator extends testing_module_generator {
         ]);
         $team->id = $DB->insert_record('twostage_team', $team);
         foreach ($users as $userid) {
+            // Somebody who has opened the waiting room has a row already.
+            $DB->delete_records('twostage_member', ['twostageid' => $team->twostageid, 'userid' => $userid]);
             $DB->insert_record('twostage_member', (object)[
                 'twostageid' => $team->twostageid,
                 'userid' => $userid,

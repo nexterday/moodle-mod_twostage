@@ -396,15 +396,511 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
     min-height: 1.5rem;
 }
 
+/* Messages about the connection and refusals. */
+.twostage-alert {
+    background: var(--ts-stop-soft);
+    border-radius: 12px;
+    color: var(--ts-ink);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1.1rem;
+    position: sticky;
+    top: 4.5rem;
+    z-index: 20;
+}
+
+.twostage-alert[hidden] {
+    display: none;
+}
+
+.twostage-alert a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.twostage-alertgood {
+    background: var(--ts-good-soft);
+}
+
+/* People. */
+.twostage-avatar {
+    align-items: center;
+    background: var(--ts-accent-soft);
+    border-radius: 50%;
+    color: var(--ts-accent);
+    display: inline-flex;
+    flex: none;
+    font-size: 0.8rem;
+    font-weight: 700;
+    height: 2.125rem;
+    justify-content: center;
+    width: 2.125rem;
+}
+
+/* Waiting room. */
+.twostage-narrow {
+    margin: 0 auto;
+    max-width: 44rem;
+}
+
+.twostage-big {
+    font-size: 1.75rem;
+}
+
+.twostage-lead {
+    color: var(--ts-soft);
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+}
+
+.twostage-steps {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0 0 1.75rem;
+    padding: 0;
+}
+
+.twostage-steps li {
+    border-top: 4px solid var(--ts-line);
+    color: var(--ts-soft);
+    flex: 1;
+    font-size: 0.925rem;
+    font-weight: 600;
+    padding-top: 0.6rem;
+}
+
+.twostage-steps .twostage-stepdone {
+    border-color: var(--ts-good);
+    color: var(--ts-good);
+}
+
+.twostage-steps .twostage-stepnow {
+    border-color: var(--ts-accent);
+    color: var(--ts-ink);
+}
+
+.twostage-stepsign {
+    margin-inline-end: 0.3rem;
+}
+
+.twostage-myteam {
+    background: var(--ts-accent-soft);
+    border-radius: 14px;
+    margin-bottom: 1.25rem;
+    padding: 1.1rem 1.25rem;
+}
+
+.twostage-myteamname {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 1.5rem;
+    font-weight: 700;
+    gap: 0.35rem 0.9rem;
+    margin-bottom: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.twostage-place {
+    background: var(--ts-card);
+    border-radius: 99px;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.15rem 0.9rem;
+}
+
+.twostage-people {
+    display: grid;
+    gap: 0.6rem 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.twostage-people li {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.6rem;
+    overflow-wrap: anywhere;
+}
+
+.twostage-people .twostage-avatar {
+    background: var(--ts-card);
+}
+
+.twostage-status {
+    align-items: center;
+    display: flex;
+    font-weight: 600;
+    gap: 0.7rem;
+    margin: 0;
+}
+
+.twostage-pulse {
+    animation: twostage-pulse 2.4s ease-in-out infinite;
+    background: var(--ts-accent);
+    border-radius: 50%;
+    flex: none;
+    height: 0.65rem;
+    width: 0.65rem;
+}
+
+@keyframes twostage-pulse {
+    50% {
+        opacity: 0.25;
+        transform: scale(0.7);
+    }
+}
+
+.twostage-codeform label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.twostage-field,
+.twostage-code {
+    background: var(--ts-card);
+    border: 1.5px solid var(--ts-field);
+    border-radius: 12px;
+    color: var(--ts-ink);
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.8rem;
+}
+
+.twostage-field:focus-visible,
+.twostage-code:focus-visible {
+    border-color: var(--ts-accent);
+    box-shadow: 0 0 0 3px var(--ts-accent-soft);
+    outline: 2px solid var(--ts-accent);
+}
+
+.twostage-code {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    width: 9.5rem;
+}
+
+.twostage-short {
+    width: 5rem;
+}
+
+/* Exam day. */
+.twostage-progress {
+    background: var(--ts-line);
+    border-radius: 99px;
+    height: 0.6rem;
+    margin: 0.75rem 0 1rem;
+    overflow: hidden;
+}
+
+.twostage-progress span {
+    background: var(--ts-good);
+    border-radius: 99px;
+    display: block;
+    height: 100%;
+    transition: width 0.5s;
+}
+
+.twostage-summary .twostage-facts {
+    margin-bottom: 0;
+}
+
+.twostage-summary .twostage-facts dd {
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.twostage-allgood {
+    align-items: center;
+    display: flex;
+    font-weight: 600;
+    gap: 0.9rem;
+    margin: 0;
+}
+
+.twostage-names {
+    columns: 14rem auto;
+    margin: 0.4rem 0 0;
+    padding-inline-start: 1.1rem;
+}
+
+.twostage-teams > .twostage-cardhead {
+    margin: 1.75rem 0 1rem;
+}
+
+.twostage-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+
+.twostage-team {
+    margin: 0;
+    min-width: 0;
+    padding: 1.1rem 1.1rem 0.9rem;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.twostage-free {
+    background: transparent;
+    border-style: dashed;
+    border-width: 2px;
+    margin-bottom: 1rem;
+}
+
+.twostage-target {
+    background: var(--ts-accent-soft);
+    border-color: var(--ts-accent);
+}
+
+.twostage-teamhead {
+    align-items: flex-start;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+}
+
+.twostage-teamname {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0.3rem 0 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.twostage-teaminfo {
+    color: var(--ts-soft);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.925rem;
+    gap: 0.2rem 0.9rem;
+    margin: 0.35rem 0 0.6rem;
+}
+
+.twostage-codetext {
+    color: var(--ts-ink);
+    letter-spacing: 0.08em;
+}
+
+.twostage-members {
+    display: grid;
+    gap: 0.15rem;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.twostage-person {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    color: var(--ts-ink);
+    cursor: grab;
+    display: flex;
+    gap: 0.7rem;
+    padding: 0.35rem 0.5rem;
+    text-align: start;
+    width: 100%;
+}
+
+.twostage-person:hover {
+    background: var(--ts-accent-soft);
+}
+
+.twostage-person:focus-visible {
+    outline: 3px solid var(--ts-accent);
+    outline-offset: -1px;
+}
+
+.twostage-persontext {
+    display: grid;
+    line-height: 1.3;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.twostage-personname {
+    font-weight: 600;
+}
+
+.twostage-personstatus {
+    color: var(--ts-soft);
+    font-size: 0.85rem;
+}
+
+.twostage-is-here .twostage-avatar {
+    background: var(--ts-good-soft);
+    color: var(--ts-good);
+}
+
+.twostage-is-here .twostage-personstatus {
+    color: var(--ts-good);
+}
+
+.twostage-is-writing .twostage-avatar,
+.twostage-is-overdue .twostage-avatar {
+    background: var(--ts-look-soft);
+    color: var(--ts-look);
+}
+
+.twostage-is-writing .twostage-personstatus,
+.twostage-is-overdue .twostage-personstatus {
+    color: var(--ts-look);
+}
+
+.twostage-is-absent .twostage-personname {
+    color: var(--ts-soft);
+    text-decoration: line-through;
+}
+
+.twostage-dialog {
+    background: var(--ts-card);
+    border: 1px solid var(--ts-line);
+    border-radius: var(--ts-radius);
+    box-shadow: 0 24px 70px rgba(10, 16, 30, 0.35);
+    color: var(--ts-ink);
+    margin: auto;
+    max-height: calc(100vh - 2rem);
+    max-width: calc(100vw - 2rem);
+    overflow: auto;
+    padding: 1.5rem;
+    width: 36rem;
+}
+
+.twostage-dialog::backdrop {
+    background: rgba(10, 16, 30, 0.5);
+}
+
+.twostage-dialog label {
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.twostage-gap {
+    border-top: 1px solid var(--ts-line);
+    margin-top: 1.1rem;
+    padding-top: 1.1rem;
+}
+
+.twostage-danger {
+    border-color: var(--ts-stop);
+    color: var(--ts-stop);
+}
+
+.twostage-danger:hover {
+    background: var(--ts-stop-soft);
+    border-color: var(--ts-stop);
+    color: var(--ts-stop);
+}
+
+.twostage-fields {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.twostage-fields label {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.twostage-choices {
+    border: 0;
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.75rem 0 1.25rem;
+    min-width: 0;
+    padding: 0;
+}
+
+.twostage-option {
+    border: 1.5px solid var(--ts-line);
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+}
+
+.twostage-option:has(input:checked) {
+    background: var(--ts-accent-soft);
+    border-color: var(--ts-accent);
+}
+
+.twostage-option input {
+    accent-color: var(--ts-accent);
+    flex: none;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    width: 1.15rem;
+}
+
+.twostage-option .twostage-soft {
+    display: block;
+    font-weight: 400;
+}
+
+.twostage-suboptions {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0 1rem 0.5rem 2.9rem;
+}
+
+.twostage-suboptions[hidden] {
+    display: none;
+}
+
+.twostage-suboptions label {
+    align-items: center;
+    display: flex;
+    font-weight: 500;
+    gap: 0.6rem;
+    margin: 0;
+}
+
+.twostage-suboptions input[type="checkbox"] {
+    accent-color: var(--ts-accent);
+    flex: none;
+    height: 1.1rem;
+    width: 1.1rem;
+}
+
+.twostage-grouplist {
+    max-height: 12rem;
+    overflow: auto;
+}
+
 @media (max-width: 575.98px) {
     .twostage-card {
         border-radius: 14px;
         padding: 1.1rem 1rem;
     }
+
+    .twostage-big {
+        font-size: 1.4rem;
+    }
+
+    .twostage-suboptions {
+        padding-inline: 0.5rem 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .twostage-btn {
+    .twostage-btn,
+    .twostage-team,
+    .twostage-progress span {
         transition: none;
+    }
+
+    .twostage-pulse {
+        animation: none;
     }
 }
