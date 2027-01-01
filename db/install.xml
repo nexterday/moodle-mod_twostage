@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/twostage/db" VERSION="2027010104" COMMENT="XMLDB file for Moodle mod/twostage, copyright 2027 Nexterday"
+<XMLDB PATH="mod/twostage/db" VERSION="2027010105" COMMENT="XMLDB file for Moodle mod/twostage, copyright 2027 Nexterday"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -177,6 +177,7 @@
         <FIELD NAME="rule" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="waiting" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Why there is no result yet"/>
         <FIELD NAME="timecalculated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timetold" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the person got the message"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

@@ -21,3 +21,7 @@ numbers follow [Semantic Versioning](https://semver.org/).
   result in one sentence. They can write down what changed their mind, for themselves or for their teacher.
 - Questions for the next lecture: right alone and in teams, who changed to right or wrong, and why people disagreed.
   Questions that teams got wrong as well come first. No figures for fewer than five people.
+- Rehearsal: the real team page with the real questions for one teacher, without students. Nothing counts, and everything
+  is deleted afterwards, at the latest after a day.
+- Page for the projector: where each team sits and the clock in large figures. It never shows who is late or absent.
+- A message when the results are there, without the result in it, only to people who can see theirs.

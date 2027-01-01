@@ -61,6 +61,7 @@ echo $OUTPUT->render_from_template('mod_twostage/conduct', [
     'version' => sha1(json_encode($board, JSON_INVALID_UTF8_SUBSTITUTE)),
     'now' => \core\di::get(\core\clock::class)->time(),
     'board' => $board,
+    'screenurl' => (new moodle_url('/mod/twostage/screen.php', ['id' => $id, 'groupid' => $groupid]))->out(false),
     'minutes' => (int)round($activity->record->timelimit / MINSECS),
     'size' => (int)$activity->record->teamsize,
     'groups' => array_map(fn($key, $name) => ['id' => $key, 'name' => $name], array_keys($menu), $menu),

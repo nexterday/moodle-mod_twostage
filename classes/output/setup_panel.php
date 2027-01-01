@@ -71,6 +71,7 @@ final class setup_panel implements renderable, templatable {
             'reporturl' => access::may($this->activity, 'viewreports')
                 ? (new \moodle_url('/mod/twostage/report.php', ['id' => $cmid]))->out(false)
                 : null,
+            'rehearseurl' => (new \moodle_url('/mod/twostage/rehearse.php', ['id' => $cmid]))->out(false),
             'conducturl' => (new \moodle_url('/mod/twostage/conduct.php', ['id' => $cmid]))->out(false),
             'questionsurl' => $edit ? (new \moodle_url('/mod/twostage/questions.php', ['id' => $cmid]))->out(false) : null,
             'settingsurl' => $edit ? (new \moodle_url('/course/modedit.php', ['update' => $cmid]))->out(false) : null,

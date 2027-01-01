@@ -43,5 +43,15 @@ function xmldb_twostage_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2027010104, 'twostage');
     }
 
+    if ($oldversion < 2027010105) {
+        // Nobody gets the message about the results twice.
+        $table = new xmldb_table('twostage_result');
+        $field = new xmldb_field('timetold', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'timecalculated');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2027010105, 'twostage');
+    }
+
     return true;
 }

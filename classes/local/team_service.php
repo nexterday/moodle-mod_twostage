@@ -410,6 +410,9 @@ final class team_service {
      */
     public static function members(stdClass $team): array {
         global $DB;
+        if ($team->rehearsal) {
+            return [(int)$team->ownerid];
+        }
         return array_map('intval', $DB->get_fieldset_select('twostage_member', 'userid', 'teamid = ? ORDER BY id', [$team->id]));
     }
 

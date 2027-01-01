@@ -30,6 +30,7 @@
     * findings - Checks: level, levelname, title, text, fix.
     * preset, minutes, marks - The rules in short.
     * ended, reporturl - Whether the round is over, and the page with the results.
+    * rehearseurl - Page to try the round.
     * conducturl - Page for the day of the exam.
     * questionsurl, settingsurl - Addresses, null without the right.
 
@@ -46,6 +47,7 @@
         "marks": "85 to 15",
         "ended": false,
         "reporturl": "https://example.com/report",
+        "rehearseurl": "https://example.com/rehearse",
         "conducturl": "https://example.com/conduct",
         "questionsurl": "https://example.com/questions",
         "settingsurl": "https://example.com/settings"
@@ -57,6 +59,7 @@
         <div class="twostage-actions">
             {{#ended}}{{#reporturl}}<a class="twostage-btn twostage-main" href="{{.}}">{{#str}} results, mod_twostage {{/str}}</a>{{/reporturl}}{{/ended}}
             <a class="twostage-btn{{^ended}} twostage-main{{/ended}}" href="{{conducturl}}">{{#str}} conduct, mod_twostage {{/str}}</a>
+            {{^ended}}<a class="twostage-btn" href="{{rehearseurl}}">{{#str}} rehearsal, mod_twostage {{/str}}</a>{{/ended}}
             {{#questionsurl}}<a class="twostage-btn" href="{{.}}">{{#str}} questions, mod_twostage {{/str}}</a>{{/questionsurl}}
             {{#settingsurl}}<a class="twostage-btn" href="{{.}}">{{#str}} settings {{/str}}</a>{{/settingsurl}}
         </div>

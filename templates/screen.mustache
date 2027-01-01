@@ -1,0 +1,52 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/screen
+
+    The page for the projector.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * cmid, groupid, names - What is shown.
+    * version, now, board - Content, see mod_twostage/screen_board.
+    * name - Name of the activity.
+    * backurl, namesurl - Page for staff, and this page with or without names.
+
+    Example context (json):
+    {
+        "cmid": 5, "groupid": 0, "names": true, "version": "abc", "now": 1800000000, "name": "Midterm, part 2",
+        "backurl": "https://example.com/conduct", "namesurl": "https://example.com/screen",
+        "board": {"before": true, "done": 17, "all": 20, "percent": 85, "hasteams": false, "teams": []}
+    }
+}}
+<div class="twostage twostage-screen" data-region="twostage-screen" data-cmid="{{cmid}}" data-groupid="{{groupid}}" data-names="{{#names}}1{{/names}}"
+    data-version="{{version}}" data-now="{{now}}">
+    <div class="twostage-screenbar">
+        <span>{{name}}</span>
+        <div class="twostage-actions">
+            <a class="twostage-btn twostage-small" href="{{namesurl}}">{{#names}}{{#str}} screen_nonames, mod_twostage {{/str}}{{/names}}{{^names}}{{#str}} screen_names, mod_twostage {{/str}}{{/names}}</a>
+            <button type="button" class="twostage-btn twostage-small" data-region="full">{{#str}} screen_full, mod_twostage {{/str}}</button>
+            <a class="twostage-btn twostage-small" href="{{backurl}}">{{#str}} back {{/str}}</a>
+        </div>
+    </div>
+    {{> mod_twostage/alert }}
+    <div data-region="content">{{#board}}{{> mod_twostage/screen_board }}{{/board}}</div>
+</div>

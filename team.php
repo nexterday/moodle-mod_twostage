@@ -37,15 +37,21 @@ require_once(__DIR__ . '/lib.php');
 $id = required_param('id', PARAM_INT);
 $activity = activity::from_cmid($id);
 require_login($activity->course, false, $activity->cm);
-require_capability('mod/twostage:participate', $activity->context);
+// Only staff have a rehearsal, and only the own one is accepted below.
+$rehearsal = optional_param('team', 0, PARAM_INT);
+if ($rehearsal) {
+    access::require_staff($activity, 'conduct');
+} else {
+    require_capability('mod/twostage:participate', $activity->context);
+}
 
-$back = new moodle_url('/mod/twostage/view.php', ['id' => $id]);
-$member = access::member($activity, (int)$USER->id);
-if (!$member?->teamid) {
+$back = new moodle_url($rehearsal ? '/mod/twostage/rehearse.php' : '/mod/twostage/view.php', ['id' => $id]);
+$teamid = $rehearsal ?: (int)access::member($activity, (int)$USER->id)?->teamid;
+if (!$teamid) {
     redirect($back);
 }
 try {
-    $team = access::require_team_member($activity, (int)$member->teamid, (int)$USER->id);
+    $team = access::require_team_member($activity, $teamid, (int)$USER->id);
 } catch (refusal $e) {
     // The waiting room says what is missing.
     redirect($back);
@@ -55,9 +61,11 @@ if (!in_array($team->state, team_state::ACTIVE, true)) {
     redirect($back);
 }
 $team = round_service::prepare($activity, $team);
-team_service::seen($activity, (int)$USER->id, true);
+if (!$team->rehearsal) {
+    team_service::seen($activity, (int)$USER->id, true);
+}
 
-$PAGE->set_url('/mod/twostage/team.php', ['id' => $id]);
+$PAGE->set_url('/mod/twostage/team.php', ['id' => $id] + ($rehearsal ? ['team' => $rehearsal] : []));
 $PAGE->set_pagelayout('secure');
 twostage_without_navigation($PAGE);
 $PAGE->set_title($team->name . ': ' . $activity->name());

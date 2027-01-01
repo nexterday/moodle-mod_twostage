@@ -1659,6 +1659,98 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
     white-space: pre-line;
 }
 
+.twostage-pagebar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.8rem;
+}
+
+/* Page for the projector: read from the last row. */
+.twostage-screen {
+    background: var(--ts-bg);
+    border-radius: 0;
+    color: var(--ts-ink);
+    min-height: 100vh;
+    padding: 1.5rem 4%;
+}
+
+.twostage-screenbar {
+    align-items: center;
+    color: var(--ts-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    justify-content: space-between;
+}
+
+.twostage-screenhead {
+    padding: 2rem 0;
+    text-align: center;
+}
+
+.twostage-screentitle {
+    font-size: calc(1.4rem + 2.5vw);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.twostage-screentext {
+    color: var(--ts-soft);
+    font-size: calc(1rem + 0.8vw);
+    margin: 0.6rem 0 0;
+}
+
+.twostage-screenclock {
+    font-size: calc(3rem + 14vw);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.twostage-screentrack {
+    height: 1rem;
+    margin: 1.4rem auto 0;
+    max-width: 40rem;
+}
+
+.twostage-screentrack > span {
+    background: var(--ts-accent);
+}
+
+.twostage-screenteams {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.twostage-screenteams > li {
+    background: var(--ts-card);
+    border: 1px solid var(--ts-line);
+    border-radius: var(--ts-radius);
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+    padding: 1rem 1.2rem;
+}
+
+.twostage-screenteams ul {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+}
+
+.twostage-screenteam {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 1.35rem;
+    gap: 0.3rem 0.7rem;
+}
+
 @media (max-width: 575.98px) {
     .twostage-card {
         border-radius: 14px;

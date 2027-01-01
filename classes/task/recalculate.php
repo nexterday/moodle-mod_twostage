@@ -56,6 +56,8 @@ final class recalculate extends \core\task\scheduled_task {
                 $activity = activity::from_id((int)$id);
                 result_service::settle($activity);
                 result_service::calculate($activity);
+                // For people whose mark of the quiz became visible only now.
+                tell_results::tell($activity);
             } catch (\Throwable $e) {
                 mtrace("Two-stage exam $id: " . $e->getMessage());
             }

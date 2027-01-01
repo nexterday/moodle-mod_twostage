@@ -222,16 +222,31 @@ final class result_service {
      * @return bool
      */
     public static function may_see(activity $activity, int $userid): bool {
-        if (!self::visible($activity, [$userid])[$userid]) {
-            return false;
-        }
+        return self::may_see_all($activity, [$userid])[$userid];
+    }
+
+    /**
+     * The same for many people at once.
+     *
+     * @param activity $activity Activity.
+     * @param int[] $userids People.
+     * @return bool[] By user id.
+     */
+    public static function may_see_all(activity $activity, array $userids): array {
+        $result = self::visible($activity, $userids);
         $quiz = source_quiz::of($activity);
-        if (!$quiz) {
-            return true;
+        $left = array_keys(array_filter($result));
+        if (!$quiz || !$left) {
+            return $result;
         }
-        $state = $quiz->progress([$userid])[$userid]->state;
-        return $state === source_quiz::DONE
-            || (!in_array($state, [source_quiz::WRITING, source_quiz::OVERDUE], true) && !$quiz->can_begin_another([$userid]));
+        $progress = $quiz->progress($left);
+        $early = array_filter($left, fn($userid) => $progress[$userid]->state !== source_quiz::DONE);
+        $begin = $quiz->can_begin_another($early);
+        foreach ($early as $userid) {
+            $writes = in_array($progress[$userid]->state, [source_quiz::WRITING, source_quiz::OVERDUE], true);
+            $result[$userid] = !$writes && !in_array($userid, $begin);
+        }
+        return $result;
     }
 
     /**
@@ -262,6 +277,7 @@ final class result_service {
         if ($done) {
             journal::add($activity->id(), 0, 'released', '', $userid);
             self::calculate($activity);
+            \mod_twostage\task\tell_results::plan($activity);
             \mod_twostage\event\results_released::fire($activity, 0);
         }
     }

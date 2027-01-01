@@ -57,13 +57,17 @@ foreach ($quba->get_slots() as $slot) {
     $quba->render_question_head_html($slot);
 }
 question_engine::initialise_js();
-$staff = access::may($activity, 'viewreports');
+$back = match (true) {
+    (bool)$team->rehearsal => 'rehearse',
+    access::may($activity, 'viewreports') => 'report',
+    default => 'view',
+};
 
 echo $OUTPUT->header();
 $number = 0;
 echo $OUTPUT->render_from_template('mod_twostage/sheet', [
     'name' => $team->name,
-    'backurl' => (new moodle_url($staff ? '/mod/twostage/report.php' : '/mod/twostage/view.php', ['id' => $id]))->out(false),
+    'backurl' => (new moodle_url("/mod/twostage/$back.php", ['id' => $id]))->out(false),
     'questions' => array_map(function ($slot) use ($quba, $options, &$number) {
         $number += $quba->get_question($slot)->length;
         return ['html' => $quba->render_question($slot, $options, (string)$number)];
