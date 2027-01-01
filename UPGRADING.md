@@ -2,4 +2,7 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
-Nothing to upgrade from yet. Tables and web services can still change before 1.0.0.
+## 1.0.0
+
+First release, nothing to upgrade from. From here on, changes to tables, web services, events and hooks are listed in this
+file.

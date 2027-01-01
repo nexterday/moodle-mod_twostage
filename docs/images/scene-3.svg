@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -6 920 276" role="img" aria-labelledby="t">
+<title id="t">Three steps. The network fails and the page says: not saved. The answer stays on the page, which tries again by itself. When the network is back the answer is saved without a click.</title>
+<rect x="-10" y="-6" width="920" height="276" rx="8" fill="#ffffff"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="191" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 network is gone</text>
+<rect x="26" y="60" width="150" height="92" rx="5" fill="none" stroke="#b42318" stroke-width="2.4"/>
+<path d="M14 161h174" fill="none" stroke="#b42318" stroke-width="3"/>
+<text x="101.0" y="82" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle" xml:space="preserve">Team 7</text>
+<text x="101.0" y="110" font-size="15" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">Not saved</text>
+<path d="M192 106H217.0M239.0 106H264" fill="none" stroke="#b42318" stroke-width="3"/>
+<path d="M221.0 97l14 18m0-18l-14 18" fill="none" stroke="#b42318" stroke-width="3"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The page says so. It</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">pretends nothing.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="201" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 the team goes on</text>
+<rect x="332" y="60" width="150" height="92" rx="5" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<path d="M320 161h174" fill="none" stroke="#8c959f" stroke-width="3"/>
+<text x="407.0" y="82" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle" xml:space="preserve">Team 7</text>
+<text x="407.0" y="110" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">92 volts</text>
+<text x="407.0" y="131" font-size="15" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">Trying again</text>
+<path d="M498 106H570" fill="none" stroke="#8c959f" stroke-width="3" stroke-dasharray="5 6"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The answer stays there.</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Do not close the page.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="191" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 network is back</text>
+<rect x="638" y="60" width="150" height="92" rx="5" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<path d="M626 161h174" fill="none" stroke="#0f766e" stroke-width="3"/>
+<text x="713.0" y="82" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle" xml:space="preserve">Team 7</text>
+<text x="713.0" y="110" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">92 volts</text>
+<text x="713.0" y="131" font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">Saved</text>
+<path d="M804 106H866" fill="none" stroke="#0f766e" stroke-width="3"/>
+<path d="M876 106l-13-8v16z" fill="#0f766e"/>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The answer is sent by</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">itself. No click.</text>
+</g>
+</svg>

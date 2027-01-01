@@ -89,3 +89,14 @@ test('does not forget that an answer has to be checked', async() => {
     await settle();
     assert.equal(sent[1].job.check, true);
 });
+
+test('names what is not stored without stopping', async() => {
+    const {saver, sent, settled} = make();
+    saver.add(1, {a: 'first'});
+    saver.add(2, {b: 'second'});
+    assert.deepEqual(saver.open().map(({slot}) => slot), [1, 2]);
+    sent[0].resolve({status: 'saved', revision: 1});
+    await settle();
+    assert.deepEqual(settled, [[1, 'saved']]);
+    assert.deepEqual(saver.open().map(({slot}) => slot), [2]);
+});

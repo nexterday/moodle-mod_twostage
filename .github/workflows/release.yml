@@ -57,8 +57,8 @@ jobs:
           RELEASE: ${{ steps.version.outputs.release }}
         run: |
           awk -v ver="$RELEASE" '
-            $0 == "## " ver { found = 1; next }
-            found && /^## / { exit }
+            index($0, "## [" ver "]") == 1 { found = 1; next }
+            found && (/^## / || /^\[/) { exit }
             found { print }
           ' CHANGELOG.md > dist/notes.md
           if [ ! -s dist/notes.md ]; then

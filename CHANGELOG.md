@@ -3,7 +3,9 @@
 Notable changes of this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the version
 numbers follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [1.0.0] - 2027-01-01
+
+First release. Marked as beta, because it has not been used with a real class yet.
 
 - Base of the activity: one answer sheet per team with one person who types, the clock of the round, and the formulas for
   the result.
@@ -31,3 +33,6 @@ numbers follow [Semantic Versioning](https://semver.org/).
 - Made for bad networks: what is typed stays on the page while the server is away, and is offered again after an ended
   session. Pages ask less often when the server is slow.
 - Everybody in a team sees at once whether a try was right, in the two forms of the round that tell it.
+- Guides for the exam day, a reference, the design with the evidence, and a test plan.
+
+[1.0.0]: https://github.com/nexterday/moodle-mod_twostage/releases/tag/v1.0.0
