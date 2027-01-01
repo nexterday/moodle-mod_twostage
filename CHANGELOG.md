@@ -25,3 +25,6 @@ numbers follow [Semantic Versioning](https://semver.org/).
   is deleted afterwards, at the latest after a day.
 - Page for the projector: where each team sits and the clock in large figures. It never shows who is late or absent.
 - A message when the results are there, without the result in it, only to people who can see theirs.
+- Backup, restore and duplication with teams, answer sheets and results. A team that was still working is handed in with
+  what it had. Private notes are left out.
+- Course reset, completion by taking part, and export and deletion of personal data.

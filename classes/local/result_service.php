@@ -34,6 +34,9 @@ use stdClass;
  * was released and the person may see the mark of the quiz as well. Otherwise one could be worked out from the other.
  */
 final class result_service {
+    /** @var string[] Ways in which a result came about, end of the language key rule_<name>. */
+    public const RULES = ['alone', 'combined', 'excused', 'neverworse', 'none', 'nothing', 'team', 'waiting'];
+
     /**
      * Calculates results again and brings the gradebook up to date.
      *

@@ -253,6 +253,27 @@ class mod_twostage_mod_form extends moodleform_mod {
     }
 
     /**
+     * Adds the condition for completion.
+     *
+     * @return string[] Names of the elements.
+     */
+    public function add_completion_rules() {
+        $name = 'completiontookpart' . $this->get_suffix();
+        $this->_form->addElement('checkbox', $name, '', get_string('completiontookpart', 'mod_twostage'));
+        return [$name];
+    }
+
+    /**
+     * Whether a condition of this activity is chosen.
+     *
+     * @param array $data Values of the form.
+     * @return bool
+     */
+    public function completion_rule_enabled($data) {
+        return !empty($data['completiontookpart' . $this->get_suffix()]);
+    }
+
+    /**
      * Fills the two fields for the release from the one in the database.
      *
      * @param array $defaultvalues Values of the form.
@@ -281,6 +302,11 @@ class mod_twostage_mod_form extends moodleform_mod {
             self::RELEASE_DATE => (int)$data->releasedate,
             default => 0,
         };
+        $name = 'completiontookpart' . $this->get_suffix();
+        $completion = (int)($data->{'completion' . $this->get_suffix()} ?? COMPLETION_TRACKING_NONE);
+        if (!empty($data->completionunlocked)) {
+            $data->$name = (int)(!empty($data->$name) && $completion === COMPLETION_TRACKING_AUTOMATIC);
+        }
     }
 
     /**

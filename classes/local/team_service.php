@@ -25,6 +25,7 @@
 
 namespace mod_twostage\local;
 
+use mod_twostage\completion\custom_completion;
 use stdClass;
 
 /**
@@ -302,6 +303,7 @@ final class team_service {
             journal::add($activity->id(), (int)$member->teamid, 'person_' . ($part === 'excused' ? 'excused' : 'tookpart'));
         });
         result_service::calculate($activity, [$userid]);
+        custom_completion::update($activity, [$userid]);
     }
 
     /**

@@ -411,6 +411,7 @@ final class answer_service {
         if (!$team->rehearsal) {
             journal::add($activity->id(), (int)$team->id, $userid ? 'handedin' : 'timeover', '', $userid);
             \mod_twostage\event\team_handed_in::fire($activity, $team, $userid);
+            \mod_twostage\completion\custom_completion::update($activity, team_service::members($team));
         }
     }
 
