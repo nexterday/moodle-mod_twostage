@@ -117,7 +117,10 @@ final class display {
         }
         if (!$team->rehearsal && $activity->is_released() && in_array($team->state, team_state::DONE, true)) {
             $member = access::member($activity, $userid);
-            return $member && (int)$member->teamid === (int)$team->id ? self::released($activity) : null;
+            $own = $member && (int)$member->teamid === (int)$team->id && $member->tookpart;
+            return $own && access::is_participant($activity, $userid) && result_service::may_see($activity, $userid)
+                ? self::released($activity)
+                : null;
         }
         if (!in_array($team->state, team_state::ACTIVE, true)) {
             return null;

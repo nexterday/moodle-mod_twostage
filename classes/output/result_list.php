@@ -31,6 +31,7 @@ use core\output\templatable;
 use mod_twostage\local\access;
 use mod_twostage\local\activity;
 use mod_twostage\local\result_service;
+use mod_twostage\local\source_quiz;
 use stdClass;
 
 /**
@@ -59,7 +60,7 @@ final class result_list implements renderable, templatable {
         $people = access::people($activity, $groupid);
         $this->userids = array_map('intval', array_keys($people));
         $conditions = ['twostageid' => $activity->id()];
-        $teams = $DB->get_records_menu('twostage_team', $conditions + ['rehearsal' => 0], '', 'id, name');
+        $teams = $DB->get_records('twostage_team', $conditions + ['rehearsal' => 0], '', 'id, name, mark');
         $members = array_column($DB->get_records('twostage_member', $conditions), null, 'userid');
         $results = array_column($DB->get_records('twostage_result', $conditions), null, 'userid');
         foreach ($people as $userid => $user) {
@@ -73,7 +74,7 @@ final class result_list implements renderable, templatable {
      * @param stdClass $user User.
      * @param stdClass|null $member Row of twostage_member.
      * @param stdClass|null $result Row of twostage_result.
-     * @param string[] $teams Names of teams by id.
+     * @param stdClass[] $teams Teams by id.
      * @return array
      */
     private function row(stdClass $user, ?stdClass $member, ?stdClass $result, array $teams): array {
@@ -84,7 +85,12 @@ final class result_list implements renderable, templatable {
         $waiting = $result->waiting ?? '';
         $percent = fn($value) => $value === null ? '' : format_float((float)$value, 1, true, true) . ' %';
         return person::export($user, $this->activity->context) + [
-            'team' => $member ? ($teams[$member->teamid] ?? '') : '',
+            'team' => $member ? ($teams[$member->teamid]->name ?? '') : '',
+            'sheeturl' => $member && ($teams[$member->teamid]->mark ?? null) !== null
+                ? (new \moodle_url('/mod/twostage/sheet.php', [
+                    'id' => $this->activity->cm->id, 'team' => $member->teamid,
+                ]))->out(false)
+                : null,
             'individual' => $percent($result->individual ?? null),
             'teamresult' => $percent($result->team ?? null),
             'result' => $percent($result->result ?? null),
@@ -120,6 +126,8 @@ final class result_list implements renderable, templatable {
         $open = count(array_filter(array_column($this->rows, 'open')));
         $released = $this->activity->is_released();
         $held = $this->activity->record->state === activity::SETUP ? 0 : result_service::held_back($this->activity, $this->userids);
+        $quiz = $released || $this->activity->record->state !== activity::ENDED ? null : source_quiz::of($this->activity);
+        $begin = $quiz ? count($quiz->can_begin_another($this->userids)) : 0;
         $quizcm = get_fast_modinfo($this->activity->course)->instances['quiz'][$this->activity->record->quizid] ?? null;
         return [
             'cmid' => $id,
@@ -141,6 +149,7 @@ final class result_list implements renderable, templatable {
                 ? userdate((int)$this->activity->record->releasetime)
                 : '',
             'held' => $held ? (string)$held : '',
+            'canbegin' => $begin ? (string)$begin : '',
             'quizurl' => $quizcm && has_capability('moodle/course:manageactivities', $quizcm->context)
                 ? (new \moodle_url('/course/modedit.php', ['update' => $quizcm->id], 'id_reviewoptionshdr'))->out(false)
                 : null,

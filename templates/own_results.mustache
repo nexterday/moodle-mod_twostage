@@ -1,0 +1,98 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/own_results
+
+    Result of a student, with the own and the shared answers side by side.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * cmid, sesskey - For the form.
+    * marks - Whether the activity gives marks.
+    * result, individual, teamresult - Percentages or null.
+    * rule - How the result came about, as a sentence.
+    * team - Name of the team or null.
+    * changed - How many questions the team brought from wrong to right, or empty.
+    * questions - number, text, own, other, ownmark, answer, teammark, right, better, comment.
+    * sheeturl - Answer sheet of the team or null.
+    * reflection, mode, shared, note, length - The own note.
+
+    Example context (json):
+    {
+        "cmid": 5, "sesskey": "abc", "marks": true, "result": "73 %", "individual": "70 %", "teamresult": "90 %",
+        "rule": "Your own part counts 85 %, the team 15 %.", "team": "Team 7", "changed": "2",
+        "sheeturl": "https://example.com/sheet", "reflection": true, "mode": 2, "shared": true, "note": "", "length": 2000,
+        "questions": [{"number": "3", "text": "<p>Which force acts?</p>", "own": "Friction", "other": false,
+            "ownmark": {"look": "wrong", "name": "Not right"}, "answer": "Gravity", "teammark": {"look": "right", "name": "Right"},
+            "right": "Gravity", "better": true, "comment": ""}]
+    }
+}}
+<div class="twostage twostage-stage">
+    <section class="twostage-card twostage-outcome" aria-labelledby="twostage-own-title">
+        <h3 id="twostage-own-title" class="twostage-title">{{#marks}}{{#str}} yourresult, mod_twostage {{/str}}{{/marks}}{{^marks}}{{#str}} youranswers, mod_twostage {{/str}}{{/marks}}</h3>
+        {{#result}}<p class="twostage-score">{{result}}</p>{{/result}}
+        {{#marks}}<p class="twostage-lead">{{rule}}</p>{{/marks}}
+        {{#team}}
+            <dl class="twostage-facts">
+                {{#individual}}<div><dt>{{#str}} column_individual, mod_twostage {{/str}}</dt><dd>{{.}}</dd></div>{{/individual}}
+                {{#teamresult}}<div><dt>{{#str}} column_teamresult, mod_twostage {{/str}}</dt><dd>{{.}}</dd></div>{{/teamresult}}
+                <div><dt>{{#str}} column_team, mod_twostage {{/str}}</dt><dd>{{team}}</dd></div>
+            </dl>
+        {{/team}}
+        {{#changed}}<p class="twostage-note twostage-alertgood">{{#str}} own_better, mod_twostage, {{.}} {{/str}}</p>{{/changed}}
+        {{^team}}<p class="twostage-soft">{{#str}} own_noteam, mod_twostage {{/str}}</p>{{/team}}
+        {{#sheeturl}}<a class="twostage-btn" href="{{.}}">{{#str}} opensheet, mod_twostage {{/str}}</a>{{/sheeturl}}
+    </section>
+
+    {{#questions}}
+        <section class="twostage-card" aria-labelledby="twostage-o{{number}}">
+            <h4 id="twostage-o{{number}}" class="twostage-teamname">{{#str}} questionnumber, mod_twostage, {{number}} {{/str}}</h4>
+            <div class="twostage-qtext">{{{text}}}</div>
+            <dl class="twostage-compare">
+                <div>
+                    <dt>{{#str}} you_had, mod_twostage {{/str}}</dt>
+                    <dd>{{#other}}<span class="twostage-soft">{{#str}} own_other, mod_twostage {{/str}}</span>{{/other}}{{^other}}{{{own}}}{{^own}}<span class="twostage-soft">{{#str}} noanswer, mod_twostage {{/str}}</span>{{/own}}{{/other}}
+                        {{#ownmark}}<span class="twostage-verdict twostage-verdict-{{look}}">{{name}}</span>{{/ownmark}}</dd>
+                </div>
+                <div>
+                    <dt>{{#str}} team_chose, mod_twostage {{/str}}</dt>
+                    <dd>{{{answer}}}{{^answer}}<span class="twostage-soft">{{#str}} noanswer, mod_twostage {{/str}}</span>{{/answer}}
+                        {{#teammark}}<span class="twostage-verdict twostage-verdict-{{look}}">{{name}}</span>{{/teammark}}</dd>
+                </div>
+                {{#right}}<div><dt>{{#str}} rightanswer, mod_twostage {{/str}}</dt><dd>{{{.}}}</dd></div>{{/right}}
+            </dl>
+            {{#comment}}<div class="twostage-note"><strong>{{#str}} comment, mod_twostage {{/str}}</strong> {{{.}}}</div>{{/comment}}
+        </section>
+    {{/questions}}
+
+    {{#reflection}}
+        <section class="twostage-card" aria-labelledby="twostage-note-title">
+            <form method="post">
+                <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="note"><input type="hidden" name="mode" value="{{mode}}">
+                <h3 id="twostage-note-title" class="twostage-title"><label for="twostage-note">{{#str}} note_question, mod_twostage {{/str}}</label></h3>
+                <p class="twostage-soft" id="twostage-note-who">{{#shared}}{{#str}} note_shared, mod_twostage {{/str}}{{/shared}}{{^shared}}{{#str}} note_private, mod_twostage {{/str}}{{/shared}}</p>
+                <textarea id="twostage-note" name="note" class="twostage-field twostage-area" rows="4" maxlength="{{length}}" aria-describedby="twostage-note-who">{{note}}</textarea>
+                <div class="twostage-actions twostage-below"><button type="submit" class="twostage-btn twostage-main">{{#str}} save {{/str}}</button></div>
+            </form>
+        </section>
+    {{/reflection}}
+</div>

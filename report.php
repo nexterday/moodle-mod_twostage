@@ -25,9 +25,12 @@
 
 use mod_twostage\local\access;
 use mod_twostage\local\activity;
+use mod_twostage\local\note_service;
 use mod_twostage\local\refusal;
 use mod_twostage\local\result_service;
 use mod_twostage\local\team_service;
+use mod_twostage\output\person;
+use mod_twostage\output\question_figures;
 use mod_twostage\output\result_list;
 
 require(__DIR__ . '/../../config.php');
@@ -38,7 +41,8 @@ $activity = activity::from_cmid($id);
 require_login($activity->course, false, $activity->cm);
 access::require_staff($activity, 'viewreports');
 
-$url = new moodle_url('/mod/twostage/report.php', ['id' => $id]);
+$view = optional_param('view', 'people', PARAM_ALPHA);
+$url = new moodle_url('/mod/twostage/report.php', ['id' => $id, 'view' => $view]);
 $PAGE->set_url($url);
 $groupid = (int)groups_get_activity_group($activity->cm, true);
 if ($groupid && !isset(access::group_menu($activity)[$groupid])) {
@@ -79,9 +83,8 @@ if (in_array($activity->record->state, [activity::ENDED, activity::RELEASED, act
     // Something may have changed in the quiz that no event has told.
     result_service::calculate($activity);
 }
-$list = new result_list($activity, $groupid);
 if (optional_param('download', false, PARAM_BOOL)) {
-    [$columns, $rows] = $list->table();
+    [$columns, $rows] = (new result_list($activity, $groupid))->table();
     \core\dataformat::download_data(clean_filename($activity->name()), 'csv', $columns, $rows);
     die;
 }
@@ -95,6 +98,30 @@ $PAGE->requires->js_call_amd('mod_twostage/report', 'init');
 echo $OUTPUT->header();
 groups_print_activity_menu($activity->cm, $url);
 echo html_writer::start_div('twostage', ['data-region' => 'twostage-report']);
-echo $OUTPUT->render_from_template('mod_twostage/result_list', $list->export_for_template($OUTPUT));
+$tabs = ['people' => 'people', 'questions' => 'figures'];
+if ((int)$activity->record->reflection === note_service::SHARED) {
+    $tabs['notes'] = 'notes';
+}
+echo html_writer::start_tag('nav', ['class' => 'twostage-tabs', 'aria-label' => get_string('results', 'mod_twostage')]);
+foreach ($tabs as $name => $text) {
+    echo html_writer::link(
+        new moodle_url($url, ['view' => $name]),
+        get_string($text, 'mod_twostage'),
+        ['class' => 'twostage-tab'] + ($name === $view ? ['aria-current' => 'page'] : [])
+    );
+}
+echo html_writer::end_tag('nav');
+if ($view === 'questions') {
+    $figures = new question_figures($activity, $groupid);
+    echo $OUTPUT->render_from_template('mod_twostage/question_figures', $figures->export_for_template($OUTPUT));
+} else if ($view === 'notes' && isset($tabs['notes'])) {
+    echo $OUTPUT->render_from_template('mod_twostage/note_list', ['notes' => array_map(
+        fn($item) => person::export($item['user'], $activity->context) + ['note' => $item['note']],
+        note_service::shared($activity, $groupid)
+    )]);
+} else {
+    $list = new result_list($activity, $groupid);
+    echo $OUTPUT->render_from_template('mod_twostage/result_list', $list->export_for_template($OUTPUT));
+}
 echo html_writer::end_div();
 echo $OUTPUT->footer();

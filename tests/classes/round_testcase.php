@@ -226,4 +226,43 @@ abstract class round_testcase extends \advanced_testcase {
         $fields[$qa->get_control_field_name('sequencecheck')] = $qa->get_sequence_check_count();
         return $fields;
     }
+
+    /**
+     * Student 0 has two of three right alone, student 1 all, students 2 and 3 none. The team has all right.
+     *
+     * @param array $settings Settings of the activity.
+     * @param bool $right Whether the team answers right.
+     * @return array Activity and team.
+     */
+    protected function ended(array $settings = [], bool $right = true): array {
+        $this->world(4);
+        $this->answer_alone($this->students[0], [1, 2]);
+        $this->answer_alone($this->students[1], [1, 2, 3]);
+        $this->answer_alone($this->students[2]);
+        $this->answer_alone($this->students[3], [1]);
+        $activity = $this->activity($settings + ['scoring' => activity::SCORING_COMBINED]);
+        $team = $this->team($activity, [0, 1, 2]);
+        round_service::prepare($activity, $team);
+        round_service::start($activity, [$team]);
+        if ($right) {
+            $quba = sheet::load($this->row($team));
+            foreach ($quba->get_slots() as $slot) {
+                $quba->process_action($slot, $quba->get_correct_response($slot));
+            }
+            \question_engine::save_questions_usage_by_activity($quba);
+        }
+        round_service::end($activity, [$team]);
+        $activity->refresh();
+        $this->hide_quiz_marks(false);
+        return [$activity, $this->row($team)];
+    }
+
+    /**
+     * Hides the marks of the quiz or shows them.
+     *
+     * @param bool $hide Whether to hide them.
+     */
+    protected function hide_quiz_marks(bool $hide): void {
+        \grade_item::fetch(['itemmodule' => 'quiz', 'iteminstance' => $this->quiz->id])->set_hidden((int)$hide);
+    }
 }

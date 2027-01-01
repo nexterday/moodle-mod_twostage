@@ -1462,10 +1462,201 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
     text-align: end;
 }
 
+.twostage-table td[data-label] {
+    min-width: 5.5rem;
+}
+
 .twostage-cardhead + .twostage-note,
 .twostage-cardhead + .twostage-qbody,
 .twostage-cardhead + p {
     margin-top: 1rem;
+}
+
+.twostage-blank {
+    border-bottom: 2px solid var(--ts-accent);
+    color: var(--ts-soft);
+    display: inline-block;
+    font-size: 0.8em;
+    min-width: 3.5em;
+    text-align: center;
+}
+
+.twostage-compare + .twostage-note,
+.twostage-below {
+    margin-top: 1rem;
+}
+
+[data-region="twostage-report"] > .twostage-tabs {
+    margin-bottom: 1.1rem;
+}
+
+.twostage-score {
+    color: var(--ts-accent);
+    font-size: 3rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0.4rem 0;
+}
+
+.twostage-qtext {
+    font-size: 1.05rem;
+    margin: 0.4rem 0 1rem;
+    overflow-wrap: anywhere;
+}
+
+.twostage-qtext img {
+    height: auto;
+    max-width: 100%;
+}
+
+.twostage-compare {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    margin: 0;
+}
+
+.twostage-compare > div {
+    border: 1px solid var(--ts-line);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+}
+
+.twostage-compare dt {
+    color: var(--ts-soft);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.twostage-compare dd {
+    margin: 0.2rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.twostage-verdict {
+    align-items: center;
+    display: flex;
+    font-size: 0.9rem;
+    font-weight: 600;
+    gap: 0.35rem;
+    margin-top: 0.4rem;
+}
+
+.twostage-verdict::before {
+    content: "\2713";
+}
+
+.twostage-verdict-right {
+    color: var(--ts-good);
+}
+
+.twostage-verdict-wrong {
+    color: var(--ts-stop);
+}
+
+.twostage-verdict-wrong::before {
+    content: "\2715";
+}
+
+.twostage-verdict-open {
+    color: var(--ts-look);
+}
+
+.twostage-verdict-open::before {
+    content: "\2026";
+}
+
+.twostage-area {
+    display: block;
+    height: auto;
+    width: 100%;
+}
+
+.twostage-figures {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.twostage-figures > li {
+    border-top: 1px solid var(--ts-line);
+    padding: 1.1rem 0;
+}
+
+.twostage-meter {
+    align-items: center;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 5.5rem minmax(0, 1fr) 3.5rem;
+    margin-top: 0.4rem;
+}
+
+.twostage-meter strong {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.twostage-track {
+    background: var(--ts-accent-soft);
+    border-radius: 99px;
+    height: 0.7rem;
+    overflow: hidden;
+}
+
+.twostage-track > span {
+    background: var(--ts-field);
+    border-radius: 99px;
+    display: block;
+    height: 100%;
+}
+
+.twostage-meter-team .twostage-track > span {
+    background: var(--ts-accent);
+}
+
+.twostage-moves {
+    color: var(--ts-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.5rem;
+    list-style: none;
+    margin: 0.7rem 0 0;
+    padding: 0;
+}
+
+.twostage-reasons {
+    margin-top: 0.6rem;
+}
+
+.twostage-reasons summary {
+    color: var(--ts-accent);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.twostage-reasons ul {
+    margin: 0.4rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.twostage-notes {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.twostage-notes > li {
+    border-top: 1px solid var(--ts-line);
+    display: flex;
+    gap: 0.8rem;
+    padding: 0.9rem 0;
+}
+
+.twostage-written {
+    margin: 0.2rem 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
 }
 
 @media (max-width: 575.98px) {
@@ -1478,7 +1669,7 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
         font-size: 1.4rem;
     }
 
-    .twostage-bar {
+    .twostage-meter {
         gap: 0.4rem 0.8rem;
         padding: 0.7rem 1rem;
     }
@@ -1487,7 +1678,7 @@ Styles of the two-stage exam. Every class begins with twostage-, and nothing of 
         font-size: 1.55rem;
     }
 
-    .twostage-barteam {
+    .twostage-meterteam {
         flex: 0 1 auto;
     }
 

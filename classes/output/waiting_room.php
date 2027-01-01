@@ -30,6 +30,7 @@ use core\output\renderer_base;
 use core\output\templatable;
 use mod_twostage\local\activity;
 use mod_twostage\local\presence;
+use mod_twostage\local\result_service;
 use mod_twostage\local\room;
 use mod_twostage\local\round_service;
 use mod_twostage\local\source_quiz;
@@ -89,6 +90,9 @@ final class waiting_room implements renderable, templatable {
      * @return string End of the language keys wait_<state> and wait_<state>_text.
      */
     private function find_state(string $alone): string {
+        if (result_service::may_see($this->activity, $this->userid)) {
+            return 'released';
+        }
         if ($alone !== source_quiz::DONE && !$this->member->admitted) {
             return match ($alone) {
                 source_quiz::WRITING => 'writing',
@@ -97,6 +101,7 @@ final class waiting_room implements renderable, templatable {
             };
         }
         return match (true) {
+            $this->activity->is_released() => 'held',
             (bool)$this->member->excused => 'excused',
             (int)$this->member->present === presence::ABSENT => 'absent',
             !$this->team => 'noteam',
@@ -112,9 +117,8 @@ final class waiting_room implements renderable, templatable {
      * @return string Address, empty to stay here.
      */
     public function next_page(): string {
-        return $this->state === 'running'
-            ? (new \moodle_url('/mod/twostage/team.php', ['id' => $this->activity->cm->id]))->out(false)
-            : '';
+        $page = ['running' => 'team', 'released' => 'view'][$this->state] ?? null;
+        return $page ? (new \moodle_url("/mod/twostage/$page.php", ['id' => $this->activity->cm->id]))->out(false) : '';
     }
 
     #[\Override]
@@ -155,7 +159,7 @@ final class waiting_room implements renderable, templatable {
     private function steps(): array {
         $now = match ($this->state) {
             'alone', 'writing', 'overdue' => 0,
-            'handedin' => 2,
+            'handedin', 'held', 'released' => 2,
             default => 1,
         };
         $steps = [];
