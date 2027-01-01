@@ -1,0 +1,41 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/note_list
+
+    Notes students have shared with staff.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * notes - name, initials, note.
+
+    Example context (json):
+    {
+        "notes": [{"name": "Mara Lind", "initials": "ML", "note": "I had forgotten that the speed is squared."}]
+    }
+}}
+<section class="twostage-card" aria-labelledby="twostage-notes-title">
+    <h3 id="twostage-notes-title" class="twostage-title">{{#str}} notes, mod_twostage {{/str}}</h3>
+    {{^notes}}<p class="twostage-soft">{{#str}} notes_none, mod_twostage {{/str}}</p>{{/notes}}
+    <ul class="twostage-notes">
+        {{#notes}}<li><span class="twostage-avatar" aria-hidden="true">{{initials}}</span><div><strong>{{name}}</strong><p class="twostage-written">{{note}}</p></div></li>{{/notes}}
+    </ul>
+</section>

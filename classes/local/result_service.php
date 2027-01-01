@@ -213,6 +213,28 @@ final class result_service {
     }
 
     /**
+     * Whether a person may see the own result and the answers of the team now.
+     *
+     * Somebody who can still answer the quiz would find the right answers here, so they wait for the quiz first.
+     *
+     * @param activity $activity Activity.
+     * @param int $userid Person.
+     * @return bool
+     */
+    public static function may_see(activity $activity, int $userid): bool {
+        if (!self::visible($activity, [$userid])[$userid]) {
+            return false;
+        }
+        $quiz = source_quiz::of($activity);
+        if (!$quiz) {
+            return true;
+        }
+        $state = $quiz->progress([$userid])[$userid]->state;
+        return $state === source_quiz::DONE
+            || (!in_array($state, [source_quiz::WRITING, source_quiz::OVERDUE], true) && !$quiz->can_begin_another([$userid]));
+    }
+
+    /**
      * Shows the results to the students.
      *
      * @param activity $activity Activity.

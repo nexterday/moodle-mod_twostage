@@ -180,8 +180,8 @@ final class sheet {
         if (!$data) {
             return '';
         }
-        $summary = (string)$qa->get_question()->summarise_response($data);
-        return \core_text::substr(trim($summary), 0, 4000);
+        $summary = answer_text::tidy($qa->get_question(), (string)$qa->get_question()->summarise_response($data));
+        return \core_text::substr($summary, 0, 4000);
     }
 
     /**

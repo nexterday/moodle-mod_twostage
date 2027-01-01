@@ -148,6 +148,7 @@ final class access_test extends round_testcase {
         $this->assertNull(display::for_person($activity, $team, $member));
         $DB->set_field('twostage', 'timereleased', time(), ['id' => $activity->id()]);
         $activity->refresh();
+        $this->hide_quiz_marks(false);
         $this->assertSame(\question_display_options::VISIBLE, display::for_person($activity, $team, $member)->rightanswer);
         $this->assertNull(display::for_person($activity, $team, $stranger));
         $this->setUser($this->teacher);

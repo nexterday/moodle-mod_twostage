@@ -17,3 +17,7 @@ numbers follow [Semantic Versioning](https://semver.org/).
 - Marks: open answers are marked question by question, each result names the rule it was made with, and staff correct who
   took part or excuse somebody. Results go to the gradebook when they are shown to students, by button, at a date or when
   all teams have handed in, and never while the mark of the quiz is still hidden. A new mark in the quiz changes them.
+- Results for students: the own answer, the answer of the team and the right answer side by side, with the rule behind the
+  result in one sentence. They can write down what changed their mind, for themselves or for their teacher.
+- Questions for the next lecture: right alone and in teams, who changed to right or wrong, and why people disagreed.
+  Questions that teams got wrong as well come first. No figures for fewer than five people.

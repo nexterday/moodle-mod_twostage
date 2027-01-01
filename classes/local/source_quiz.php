@@ -288,6 +288,60 @@ final class source_quiz {
     }
 
     /**
+     * What people answered in their last finished attempt.
+     *
+     * @param int[] $userids People.
+     * @return array[] User id => place => questionid, summary and right (bool, null while it is not marked).
+     */
+    public function answers(array $userids): array {
+        global $DB;
+        $result = [];
+        foreach (array_chunk($userids, 500) as $chunk) {
+            [$in, $params] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED);
+            [$states, $more] = $DB->get_in_or_equal([quiz_attempt::SUBMITTED, quiz_attempt::FINISHED], SQL_PARAMS_NAMED, 'st');
+            // Sorted, so that the last one of each person stays.
+            $last = $DB->get_records_select_menu(
+                'quiz_attempts',
+                "quiz = :quiz AND preview = 0 AND userid $in AND state $states",
+                $params + $more + ['quiz' => $this->quiz->id],
+                'userid, attempt',
+                'uniqueid, userid'
+            );
+            $usages = array_flip($last);
+            if (!$usages) {
+                continue;
+            }
+            $steps = (new question_engine_data_mapper())->load_questions_usages_latest_steps(
+                new qubaid_list(array_values($usages)),
+                null,
+                'qa.id AS questionattemptid, qa.questionusageid, qa.slot, qa.questionid, qa.responsesummary, qa.maxmark, qas.state'
+            );
+            foreach ($steps as $step) {
+                $result[(int)$last[$step->questionusageid]][(int)$step->slot] = (object)[
+                    'questionid' => (int)$step->questionid,
+                    'summary' => \core_text::substr(trim((string)$step->responsesummary), 0, 4000),
+                    'right' => self::is_right($step),
+                ];
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * Whether an answer is completely right.
+     *
+     * @param stdClass $step With state and maxmark.
+     * @return bool|null Null for texts without an answer and for answers nobody has marked.
+     */
+    public static function is_right(stdClass $step): ?bool {
+        $state = \question_state::get((string)$step->state);
+        if (!$state || !(float)$step->maxmark || !$state->is_finished() || $state === \question_state::$needsgrading) {
+            return null;
+        }
+        return $state->is_correct();
+    }
+
+    /**
      * Share of the maximum for whole attempts.
      *
      * @param stdClass[] $attempts Attempts.

@@ -26,7 +26,7 @@
 
     Context variables required for this template:
     * cmid, sesskey, groupid - For the forms.
-    * rows - People: id, name, initials, team, individual, teamresult, result, rule, open, part, canpart, reason.
+    * rows - People: id, name, initials, team, sheeturl, individual, teamresult, result, rule, open, part, canpart, reason.
     * marks - Whether the activity gives marks.
     * canchange - Whether taking part can be corrected.
     * open - Number of results that cannot be worked out yet.
@@ -34,15 +34,16 @@
     * canrelease, cantakeback - Buttons.
     * planned - Planned date or empty.
     * held - Number of people whose mark of the quiz is hidden, or empty.
-    * quizurl - Settings of the quiz or null.
+    * canbegin - Number of people who can still begin an attempt at the quiz, or empty.
+* quizurl - Settings of the quiz or null.
     * downloadurl - File with the results.
 
     Example context (json):
     {
         "cmid": 5, "sesskey": "abc", "groupid": 0, "marks": true, "canchange": true, "open": 1, "released": false,
-        "releasedtext": "", "canrelease": true, "cantakeback": false, "planned": "", "held": "3",
+        "releasedtext": "", "canrelease": true, "cantakeback": false, "planned": "", "held": "3", "canbegin": "",
         "quizurl": "https://example.com/quiz", "downloadurl": "https://example.com/file",
-        "rows": [{"id": 3, "name": "Mara Lind", "initials": "ML", "team": "Team 7", "individual": "70 %", "teamresult": "90 %",
+        "rows": [{"id": 3, "name": "Mara Lind", "initials": "ML", "team": "Team 7", "sheeturl": null, "individual": "70 %", "teamresult": "90 %",
             "result": "73 %", "rule": "Both parts", "open": false, "part": "yes", "canpart": true, "reason": ""}]
     }
 }}
@@ -77,7 +78,7 @@
                 {{#rows}}
                     <tr>
                         <th scope="row"><span class="twostage-avatar" aria-hidden="true">{{initials}}</span> {{name}}</th>
-                        <td data-label="{{#str}} column_team, mod_twostage {{/str}}">{{team}}{{^team}}&ndash;{{/team}}</td>
+                        <td data-label="{{#str}} column_team, mod_twostage {{/str}}">{{#sheeturl}}<a href="{{.}}">{{team}}</a>{{/sheeturl}}{{^sheeturl}}{{team}}{{^team}}&ndash;{{/team}}{{/sheeturl}}</td>
                         <td data-label="{{#str}} column_individual, mod_twostage {{/str}}" class="twostage-figure">{{individual}}{{^individual}}&ndash;{{/individual}}</td>
                         <td data-label="{{#str}} column_teamresult, mod_twostage {{/str}}" class="twostage-figure">{{teamresult}}{{^teamresult}}&ndash;{{/teamresult}}</td>
                         {{#marks}}<td data-label="{{#str}} column_result, mod_twostage {{/str}}" class="twostage-figure"><strong>{{result}}{{^result}}&ndash;{{/result}}</strong></td>{{/marks}}
@@ -96,6 +97,7 @@
         <h3 id="twostage-dorelease-title" class="twostage-title">{{#str}} release, mod_twostage {{/str}}</h3>
         <p>{{#str}} release_sure, mod_twostage {{/str}}</p>
         {{#open}}<p class="twostage-note">{{#str}} results_open, mod_twostage, {{.}} {{/str}}</p>{{/open}}
+        {{#canbegin}}<p class="twostage-note">{{#str}} release_canbegin, mod_twostage, {{.}} {{/str}}</p>{{/canbegin}}
         <div class="twostage-actions">
             <button type="submit" class="twostage-btn twostage-main">{{#str}} release_do, mod_twostage {{/str}}</button>
             <button type="button" class="twostage-btn" data-close>{{#str}} cancel {{/str}}</button>

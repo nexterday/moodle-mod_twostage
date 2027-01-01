@@ -30,5 +30,18 @@
  * @return bool
  */
 function xmldb_twostage_upgrade($oldversion) {
+    global $DB;
+    $dbman = $DB->get_manager();
+
+    if ($oldversion < 2027010104) {
+        // Notes remember whether the student was told that staff can read them.
+        $table = new xmldb_table('twostage_note');
+        $field = new xmldb_field('shared', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'note');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2027010104, 'twostage');
+    }
+
     return true;
 }

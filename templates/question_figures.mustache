@@ -1,0 +1,64 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/question_figures
+
+    Figures per question for staff.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * few, minimum - Whether there are too few people for figures, and how many are needed.
+    * people - Number of people counted.
+    * questions - number, name, hasalone, alone, hasteams, teams, talk, better, worse, differed, reasons (reason, name).
+
+    Example context (json):
+    {
+        "few": false, "minimum": 5, "people": 84,
+        "questions": [{"number": "3", "name": "Braking distance", "hasalone": true, "alone": 41, "hasteams": true, "teams": 48,
+            "talk": true, "better": 12, "worse": 4, "differed": 7,
+            "reasons": [{"reason": "The speed is squared", "name": "Mara Lind"}]}]
+    }
+}}
+<section class="twostage-card" aria-labelledby="twostage-figures-title">
+    <h3 id="twostage-figures-title" class="twostage-title">{{#str}} figures, mod_twostage {{/str}}</h3>
+    {{#few}}<p>{{#str}} figures_few, mod_twostage, {{minimum}} {{/str}}</p>{{/few}}
+    {{^few}}<p class="twostage-soft">{{#str}} figures_text, mod_twostage, {{people}} {{/str}}</p>{{/few}}
+    <ol class="twostage-figures">
+        {{#questions}}
+            <li>
+                <h4 class="twostage-teamname">{{number}}. {{name}}{{#talk}} <span class="twostage-level twostage-look">{{#str}} figures_talk, mod_twostage {{/str}}</span>{{/talk}}</h4>
+                {{#hasalone}}<div class="twostage-meter"><span>{{#str}} figures_alone, mod_twostage {{/str}}</span><span class="twostage-track" aria-hidden="true"><span style="width: {{alone}}%"></span></span><strong>{{alone}} %</strong></div>{{/hasalone}}
+                {{#hasteams}}<div class="twostage-meter twostage-meter-team"><span>{{#str}} figures_teams, mod_twostage {{/str}}</span><span class="twostage-track" aria-hidden="true"><span style="width: {{teams}}%"></span></span><strong>{{teams}} %</strong></div>{{/hasteams}}
+                {{^hasteams}}<p class="twostage-soft">{{#str}} figures_open, mod_twostage {{/str}}</p>{{/hasteams}}
+                <ul class="twostage-moves">
+                    <li>{{#str}} figures_better, mod_twostage, {{better}} {{/str}}</li>
+                    <li>{{#str}} figures_worse, mod_twostage, {{worse}} {{/str}}</li>
+                    <li>{{#str}} figures_differed, mod_twostage, {{differed}} {{/str}}</li>
+                </ul>
+                {{#reasons.0}}
+                    <details class="twostage-reasons"><summary>{{#str}} figures_reasons, mod_twostage {{/str}}</summary>
+                        <ul>{{#reasons}}<li>{{reason}}{{#name}} <span class="twostage-soft">({{.}})</span>{{/name}}</li>{{/reasons}}</ul>
+                    </details>
+                {{/reasons.0}}
+            </li>
+        {{/questions}}
+    </ol>
+</section>
