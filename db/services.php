@@ -50,6 +50,14 @@ $functions = [
         'readonlysession' => true,
         'capabilities' => 'mod/twostage:conduct',
     ],
+    'mod_twostage_get_screen' => [
+        'classname' => \mod_twostage\external\get_screen::class,
+        'description' => 'Teams, places and the clock for the projector.',
+        'type' => 'read',
+        'ajax' => true,
+        'readonlysession' => true,
+        'capabilities' => 'mod/twostage:conduct',
+    ],
     'mod_twostage_arrange' => [
         'classname' => \mod_twostage\external\arrange::class,
         'description' => 'Forms and changes teams.',

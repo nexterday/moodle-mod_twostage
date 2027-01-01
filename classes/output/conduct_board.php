@@ -262,6 +262,7 @@ final class conduct_board implements renderable, templatable {
             'name' => $team->name,
             'place' => $team->place,
             'code' => $team->code,
+            'bycode' => $team->origin === 'code',
             'state' => $team->state,
             'statename' => get_string('teamstate_' . $team->state, 'mod_twostage'),
             'formed' => $team->state === team_state::FORMED,

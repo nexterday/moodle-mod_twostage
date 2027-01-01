@@ -1,0 +1,70 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_twostage/rehearse
+
+    Page to try the team round without students.
+
+    @package    mod_twostage
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * sesskey, action - For the forms.
+    * none, active, done - Where the rehearsal stands.
+    * running, paused, end - Clock and its end.
+    * mark - Result of the rehearsal, empty while something is not marked.
+    * teamurl, sheeturl - Pages of the team or null.
+
+    Example context (json):
+    {
+        "sesskey": "abc", "action": "https://example.com/rehearse", "none": false, "active": true, "done": false,
+        "running": true, "paused": false, "end": "14:30", "mark": "", "teamurl": "https://example.com/team", "sheeturl": null
+    }
+}}
+<div class="twostage twostage-narrow">
+    <section class="twostage-card" aria-labelledby="twostage-rehearse-title">
+        {{#none}}
+            <h3 id="twostage-rehearse-title" class="twostage-title twostage-big">{{#str}} rehearse_title, mod_twostage {{/str}}</h3>
+            <p class="twostage-lead">{{#str}} rehearse_text, mod_twostage {{/str}}</p>
+        {{/none}}
+        {{#active}}
+            <h3 id="twostage-rehearse-title" class="twostage-title twostage-big">{{#paused}}{{#str}} rehearse_paused, mod_twostage {{/str}}{{/paused}}{{^paused}}{{#str}} rehearse_runs, mod_twostage, {{end}} {{/str}}{{/paused}}</h3>
+            <p class="twostage-lead">{{#str}} rehearse_second, mod_twostage {{/str}}</p>
+            <div class="twostage-actions"><a class="twostage-btn twostage-main" href="{{teamurl}}">{{#str}} rehearse_open, mod_twostage {{/str}}</a></div>
+        {{/active}}
+        {{#done}}
+            <h3 id="twostage-rehearse-title" class="twostage-title twostage-big">{{#str}} rehearse_over, mod_twostage {{/str}}</h3>
+            {{#mark}}<p class="twostage-lead">{{#str}} rehearse_mark, mod_twostage, {{.}} {{/str}}</p>{{/mark}}
+            {{^mark}}<p class="twostage-lead">{{#str}} rehearse_nomark, mod_twostage {{/str}}</p>{{/mark}}
+            <div class="twostage-actions"><a class="twostage-btn twostage-main" href="{{sheeturl}}">{{#str}} rehearse_sheet, mod_twostage {{/str}}</a></div>
+        {{/done}}
+        <form method="post" action="{{action}}" class="twostage-actions twostage-below">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            {{#none}}<button type="submit" name="action" value="begin" class="twostage-btn twostage-main">{{#str}} rehearse_begin, mod_twostage {{/str}}</button>{{/none}}
+            {{#running}}<button type="submit" name="action" value="pause" class="twostage-btn">{{#str}} pause, mod_twostage {{/str}}</button>{{/running}}
+            {{#paused}}<button type="submit" name="action" value="resume" class="twostage-btn">{{#str}} resume, mod_twostage {{/str}}</button>{{/paused}}
+            {{#active}}
+                <button type="submit" name="action" value="extend" class="twostage-btn">{{#str}} rehearse_extend, mod_twostage {{/str}}</button>
+                <button type="submit" name="action" value="end" class="twostage-btn">{{#str}} end, mod_twostage {{/str}}</button>
+            {{/active}}
+            {{#done}}<button type="submit" name="action" value="begin" class="twostage-btn">{{#str}} rehearse_again, mod_twostage {{/str}}</button>{{/done}}
+            {{^none}}<button type="submit" name="action" value="discard" class="twostage-btn twostage-danger">{{#str}} rehearse_discard, mod_twostage {{/str}}</button>{{/none}}
+        </form>
+    </section>
+</div>

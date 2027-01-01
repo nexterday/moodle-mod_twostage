@@ -27,6 +27,7 @@ namespace mod_twostage\task;
 
 use mod_twostage\local\activity;
 use mod_twostage\local\answer_service;
+use mod_twostage\local\rehearsal;
 use mod_twostage\local\result_service;
 use mod_twostage\local\round_service;
 use mod_twostage\local\team_state;
@@ -53,6 +54,7 @@ final class tidy extends \core\task\scheduled_task {
             0,
             500
         );
+        rehearsal::tidy();
         $activity = null;
         foreach ($teams as $team) {
             try {

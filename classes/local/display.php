@@ -115,6 +115,9 @@ final class display {
                 return self::staff(false);
             }
         }
+        if ($team->rehearsal && in_array($team->state, team_state::DONE, true)) {
+            return (int)$team->ownerid === $userid && access::may($activity, 'conduct') ? self::staff(false) : null;
+        }
         if (!$team->rehearsal && $activity->is_released() && in_array($team->state, team_state::DONE, true)) {
             $member = access::member($activity, $userid);
             $own = $member && (int)$member->teamid === (int)$team->id && $member->tookpart;

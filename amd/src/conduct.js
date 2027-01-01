@@ -24,6 +24,7 @@
 
 import {call} from 'mod_twostage/transport';
 import {Live} from 'mod_twostage/live';
+import {startClocks} from 'mod_twostage/clocks';
 
 /**
  * Starts the script.
@@ -38,6 +39,7 @@ export const init = () => {
     let working = false;
     let preparing = false;
     let opener = null;
+    let tick = () => null;
 
     const live = new Live(root, 'get_conduct', {cmid, groupid}, {
         interval: 5000,
@@ -49,17 +51,7 @@ export const init = () => {
     });
     live.offset = Number(root.dataset.now) - Date.now() / 1000;
 
-    /**
-     * Moves all clocks on.
-     */
-    const tick = () => content.querySelectorAll('[data-end]').forEach((clock) => {
-        const left = Math.max(0, Math.ceil(Number(clock.dataset.end) - Date.now() / 1000 - live.offset));
-        clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-        clock.classList.toggle('twostage-timelow', left <= 300 && left > 60);
-        clock.classList.toggle('twostage-timeend', left <= 60);
-    });
-    setInterval(tick, 1000);
-    tick();
+    tick = startClocks(content, () => live.offset);
 
     /**
      * Lets the server prepare answer sheets in small portions, so that the start is quick.

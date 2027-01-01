@@ -117,7 +117,10 @@ final class team_page implements renderable, templatable {
             'rehearsal' => (bool)$this->team->rehearsal,
             'writes' => $writes,
             'questions' => $questions,
-            'leave' => (new \moodle_url('/mod/twostage/view.php', ['id' => $this->activity->cm->id]))->out(false),
+            'leave' => (new \moodle_url(
+                $this->team->rehearsal ? '/mod/twostage/rehearse.php' : '/mod/twostage/view.php',
+                ['id' => $this->activity->cm->id]
+            ))->out(false),
             'news' => json_encode(
                 team_news::get($this->activity, $this->team, $this->userid, ''),
                 JSON_INVALID_UTF8_SUBSTITUTE

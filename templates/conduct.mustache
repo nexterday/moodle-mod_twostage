@@ -29,6 +29,7 @@
     * now - Time of the server.
 * version, board - Content, see mod_twostage/conduct_board.
     * minutes - Time of the round.
+    * screenurl - Page for the projector.
 * size - Wanted size of a team.
     * groups - Groups of the course: id, name.
     * canmix - Whether the person may form teams by results.
@@ -36,6 +37,7 @@
     Example context (json):
     {
         "cmid": 5,
+        "screenurl": "https://example.com/screen",
         "groupid": 0,
         "version": "abc",
         "size": 4,
@@ -50,6 +52,7 @@
     data-changed="{{#str}} changed, mod_twostage {{/str}}">
     {{> mod_twostage/alert }}
     <div class="visually-hidden" role="status" data-region="said"></div>
+    <div class="twostage-pagebar"><a class="twostage-btn twostage-small" href="{{screenurl}}" target="_blank">{{#str}} screen, mod_twostage {{/str}}</a></div>
     <div data-region="content">{{#board}}{{> mod_twostage/conduct_board }}{{/board}}</div>
 
     <dialog class="twostage-dialog" data-dialog="form" aria-labelledby="twostage-form-title">
